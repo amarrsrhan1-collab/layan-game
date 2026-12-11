@@ -1,0 +1,1462 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}body{margin:0}</style></head><body>
+<title>ليان وجزيرة الحركة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+/* عالم اللعبة: ليل البحر للألواح، ذهبي للبلورات، فيروزي لجهاز الرصد، مرجاني للقوة */
+:root{--ink:#0d2230;--panel:rgba(13,34,48,.9);--line:rgba(255,255,255,.16);--text:#f6f1e4;--mute:#b4c6c9;--gold:#ffd27a;--scan:#6ff5e6;--coral:#ff7a5c;--good:#7ee29a;color-scheme:dark}
+html,body{height:100%;margin:0;overflow:hidden;background:#0d2230;color:var(--text);overscroll-behavior:none}
+body{font:500 15px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+#app{position:fixed;inset:0;direction:rtl}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,h3{font-family:Lalezar,Tajawal,Tahoma,sans-serif;font-weight:400;margin:0;line-height:1.3;text-wrap:balance}
+h2{font-size:1.7rem;color:var(--gold)}h3{font-size:1.2rem}
+p{margin:0}
+button{font:700 15px Tajawal,Tahoma,sans-serif;color:var(--text);background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+button:hover{background:rgba(255,255,255,.18)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--scan);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:800;font-size:17px}
+.primary:hover{background:#ffe0a0}
+.ghost{background:transparent}
+/* العنوان */
+#title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;padding:28px max(24px,env(safe-area-inset-right,0px)) 36px max(24px,env(safe-area-inset-left,0px));background:linear-gradient(0deg,rgba(13,34,48,.92),rgba(13,34,48,.25) 55%,transparent)}
+#title h1{font-size:clamp(2.8rem,11vw,6rem);color:var(--gold);text-shadow:0 5px 0 rgba(13,34,48,.8)}
+#title p{max-width:34em;font-size:1.05rem}
+#title .row{display:flex;gap:10px;flex-wrap:wrap}
+#title small{color:var(--mute)}
+/* الواجهة */
+#hud>*{position:absolute}
+.top{top:10px;right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:min(62vw,360px);pointer-events:none}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px 12px}
+#hearts{color:var(--coral);font-size:22px;letter-spacing:2px;line-height:1.3}#hearts i{color:#51636d;font-style:normal}
+#count{font-size:13px;color:var(--mute)}
+#goalBox{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+#arrow{display:inline-block;color:var(--gold);font-size:18px;line-height:1;flex:none}#dist{color:var(--gold);white-space:nowrap}
+#side{top:10px;left:max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;align-items:center;gap:6px}
+#mini{width:112px;height:112px;border-radius:50%;border:3px solid var(--panel);cursor:pointer}
+#side .row{display:flex;gap:6px}#side button{padding:5px 10px;font-size:13px;background:var(--panel)}
+#side #bBook{border:2px solid var(--gold);color:var(--gold);padding:5px 12px;font-size:14px}
+#bossbar{top:172px;left:50%;transform:translateX(-50%);width:min(70vw,340px);text-align:center;pointer-events:none;font-weight:800}
+#bossbar div{height:12px;border-radius:8px;background:var(--panel);overflow:hidden;border:1px solid var(--line)}
+#bossfill{display:block;height:100%;background:var(--coral);transition:width .3s}
+#prompt{left:50%;bottom:256px;transform:translateX(-50%);background:var(--gold);color:var(--ink);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+#stick{left:max(18px,env(safe-area-inset-left,0px));bottom:24px;width:128px;height:128px;border-radius:50%;background:rgba(13,34,48,.45);border:2px solid var(--line);touch-action:none;direction:ltr}
+#knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(246,241,228,.85)}
+#acts{right:max(14px,env(safe-area-inset-right,0px));bottom:20px;width:200px;height:222px;direction:ltr}
+#acts button{position:absolute;border-radius:50%;width:60px;height:60px;padding:0;background:var(--panel);touch-action:none}
+#bJump{right:0;bottom:0;width:78px!important;height:78px!important;border-color:var(--gold)!important}
+#bAct{right:86px;bottom:0}#bAct.ready{background:var(--gold)!important;color:var(--ink)}
+#bPulse{right:76px;bottom:68px}#bSword{right:4px;bottom:156px;background:var(--coral)!important;color:var(--ink)}#bThrow{right:74px;bottom:140px;background:#ffb13d!important;color:var(--ink)}#bShield{right:8px;bottom:90px}#bScope{right:140px;bottom:50px;border-color:var(--scan)!important}
+#acts button.off{opacity:.45}
+#toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);width:max-content;max-width:min(86vw,460px);text-align:center;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:8px 18px;font-weight:700;pointer-events:none;z-index:3}
+#scopeFx{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px rgba(111,245,230,.45);background:repeating-linear-gradient(0deg,rgba(111,245,230,.05) 0 1px,transparent 1px 5px)}
+.tag{position:absolute;transform:translate(-50%,-100%);direction:rtl;white-space:nowrap;background:rgba(7,30,36,.86);border:1px solid var(--scan);color:var(--scan);border-radius:8px;padding:1px 8px;font:700 12px Tajawal,Tahoma,sans-serif;pointer-events:none}
+#signs{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
+.sign{position:absolute;transform:translate(-50%,-100%);direction:rtl;box-sizing:border-box;width:max-content;max-width:min(330px,calc(100vw - 16px));text-align:center;background:var(--ink);border:2px solid var(--gold);border-radius:12px;padding:5px 14px;display:flex;flex-direction:column}
+.sign small{color:var(--mute);font-size:12px}.sign strong{color:var(--gold);font-size:15px;line-height:1.5}
+#tags{position:absolute;inset:0;overflow:hidden;pointer-events:none;direction:ltr}
+#heat{position:absolute;inset:0;pointer-events:none}
+#heat::before{content:"";position:absolute;inset:0;box-shadow:inset 0 -140px 100px -40px #ff4a12;opacity:var(--glow,.2)}
+#heatTxt{position:absolute;left:50%;top:56%;transform:translateX(-50%);white-space:nowrap;background:#7a1c0c;border:2px solid #ffb13d;border-radius:20px;padding:1px 14px;font-weight:800;font-size:14px}
+#heat.danger #heatTxt{background:#d92d12;font-size:17px}
+#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px #ff3b4d;opacity:0}
+#hurt.on{animation:hurt .6s}@keyframes hurt{0%{opacity:1}100%{opacity:0}}
+/* المشهد الافتتاحي */
+#intro{position:absolute;inset:0;pointer-events:none}
+#intro::before,#intro::after{content:"";position:absolute;left:0;right:0;height:9%;background:#07141d}
+#intro::before{top:0}#intro::after{bottom:0}
+#caption{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);width:min(90vw,640px);text-align:center;font-size:1.2rem;font-weight:800;text-shadow:0 2px 6px #000,0 0 14px #000}
+#skip{position:absolute;top:11%;left:max(16px,env(safe-area-inset-left,0px));pointer-events:auto;background:var(--panel);z-index:2}
+/* المختبر */
+#lab{position:absolute;left:12px;top:12px;bottom:12px;width:366px;box-sizing:border-box;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;touch-action:pan-y}
+#lab>*{flex:none}
+.labhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.labhead h2{font-size:1.4rem}.labhead button{padding:4px 12px}
+.lead{font-size:14px}
+#ctrls{display:flex;flex-direction:column;gap:8px}
+.ctl{display:flex;align-items:center;gap:10px}.ctl>span{flex:0 0 96px;font-size:13px;color:var(--mute)}
+.ctl input{flex:1;min-width:0;accent-color:var(--gold)}.ctl output{flex:0 0 74px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:4px;flex:1;min-width:0}.seg button{flex:1;padding:6px 2px;font-size:13px;border-radius:8px}.seg .sel{background:var(--scan);color:var(--ink)}
+.meas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.meas div{background:rgba(0,0,0,.28);border-radius:10px;padding:4px 8px;display:flex;flex-direction:column}
+.meas small{color:var(--mute);font-size:11px}.meas strong{color:var(--scan);font-variant-numeric:tabular-nums;font-size:14px}
+#bars{display:grid;gap:3px}#bars i,#bars b{display:block;height:8px;border-radius:4px;background:var(--gold)}#bars b{background:var(--coral)}#bars small{font-size:11px;color:var(--mute)}
+#labMsg:empty,#quiz:empty{display:none}.good{color:var(--good);font-weight:800}.warn{color:var(--gold);font-weight:800}
+#quiz{display:flex;flex-direction:column;gap:6px}
+.lawcard{border:1px dashed var(--gold);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:3px;font-size:14px}
+.lab-go,#labGo{position:sticky;bottom:-4px;box-shadow:0 0 0 6px var(--ink);z-index:1}
+.real{background:rgba(255,210,122,.12);border-radius:8px;padding:5px 8px;font-size:13px;line-height:1.6}.lawcard .real b{color:var(--gold)}
+.book dl .real{background:#f7e7bd;border-radius:8px;padding:6px 8px;margin-top:4px}.book dl .real dt{font:800 13px Tajawal,sans-serif;color:#7a5a12;flex:0 0 62px;text-align:right}
+.real.say{display:flex;gap:8px;align-items:flex-start}.say i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--ink);font:normal 800 16px Lalezar,Tajawal,sans-serif;display:grid;place-items:center}
+.lawcard h3{color:var(--gold);font-size:1.1rem}.lawcard p{font-weight:700}.lawcard small{color:var(--mute);font-size:12px}
+.subs{display:flex;flex-direction:column;background:rgba(0,0,0,.28);border-radius:8px;padding:4px 8px;margin-top:3px}.subs strong{color:var(--scan);white-space:pre-line;font-variant-numeric:tabular-nums}
+.law{border:1px dashed var(--gold);border-radius:10px;padding:6px 10px;color:var(--gold);font-weight:700;font-size:14px}
+.qq{font-weight:800}.opt{text-align:right}.opt.yes{background:var(--good);color:var(--ink);opacity:1}.opt.no{border-color:var(--coral);text-decoration:line-through}
+/* دفتر القوانين */
+.row2{display:flex;gap:6px;flex:none}.sigma{font-weight:800}.row2 .sigma{padding:4px 12px;color:var(--gold);border-color:var(--gold)}
+.card.book{background:#fdf7e8;color:#17362f;gap:8px;width:min(480px,100%);padding:16px}
+.book h2{color:#17362f;font-size:1.6rem}.book .bookhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.bookhead p{font-size:13px;color:#4f6a63}
+.book button{color:#17362f;background:#fffdf7;border:1px solid #d5d8c8}.book button:hover{background:#fff3cf}
+#bkClose{padding:6px 14px;flex:none}
+.book .lawrow{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;text-align:right;min-height:52px}
+.lawrow span{font-size:14px;color:#41645b}.lawrow bdi{font:700 17px ui-monospace,Menlo,Consolas,monospace;margin-inline-start:auto}
+.book .lawrow[aria-expanded=true]{border-color:#c99422;background:#fff3cf}
+.book dl{margin:4px 0 0;padding:6px 12px;border-radius:10px;background:#f3ecd7;font-size:14px}
+.book dl div{display:flex;gap:10px;align-items:baseline}.book dt{flex:0 0 62px;font:700 15px ui-monospace,Menlo,Consolas,monospace;text-align:left}.book dd{margin:0}
+.book sub{font-size:.7em}.book .note{background:#f7e7bd;border-radius:10px;padding:8px 12px;font-size:12px;color:#5d4a17}
+/* النوافذ */
+.timer{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}.timer span{display:block;height:100%;width:100%;background:var(--coral)}
+#modal{position:absolute;inset:0;background:rgba(5,16,24,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.card{box-sizing:border-box;width:min(440px,100%);max-height:100%;overflow-y:auto;background:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;touch-action:pan-y}
+.card>*{flex:none}
+.chk{display:flex;gap:8px;align-items:center}
+.help{font-size:13px;color:var(--mute)}
+.badges{display:flex;flex-wrap:wrap;gap:6px}.badges span{border:1px solid var(--gold);color:var(--gold);border-radius:20px;padding:2px 12px;font-size:13px;font-weight:700}
+#bigmap{width:100%;max-width:min(400px,60vh);align-self:center;border-radius:14px;height:auto}
+#fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}
+@media (pointer:fine){#stick,#acts{opacity:.8}#acts{bottom:16px}}
+@media (max-width:500px){#mini{width:92px;height:92px}#toast{top:30%}}
+@media (max-width:760px),(max-aspect-ratio:1/1){#lab{left:8px;right:8px;width:auto;top:auto;bottom:8px;height:54%}}
+@media (max-height:500px){#acts{transform:scale(.82);transform-origin:bottom right}#mini{width:80px;height:80px}#bossbar{top:8px}#prompt{bottom:24px}#stick{width:110px;height:110px}#knob{left:30px;top:30px}#title h1{font-size:2.8rem}#title{padding-bottom:14px;gap:6px}#caption{font-size:1rem}}
+@media (prefers-reduced-motion:reduce){#hurt.on{animation-duration:.01s}}
+#film{position:absolute;inset:0;pointer-events:none;z-index:4;display:flex;flex-direction:column;justify-content:space-between;padding:10px max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+#film[hidden]{display:none}#film button,#film input{pointer-events:auto}
+.ftop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ftop strong{background:var(--panel);border:2px solid var(--gold);border-radius:12px;padding:5px 14px;font-size:1.05rem}
+.ftop select{background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:10px;min-height:44px;max-width:38vw}.ftop button{background:var(--panel);border:1px solid var(--line);min-width:44px;min-height:44px}
+#fRead{position:absolute;top:64px;right:max(12px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:4px;background:rgba(13,34,48,.88);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:150px;max-width:44vw}
+#fRead div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:13px}#fRead small{color:var(--mute)}#fRead strong{color:#6ff5e6;font-size:14px}
+.fbot{display:flex;flex-direction:column;gap:8px;align-items:center}
+#fCap{margin:0;width:min(760px,100%);box-sizing:border-box;text-align:center;background:rgba(13,34,48,.92);border:2px solid var(--gold);border-radius:14px;padding:8px 14px;display:flex;flex-direction:column;gap:2px}
+#fCap b{font-size:clamp(1rem,3.8vw,1.35rem)}#fCap small{color:var(--gold);font-weight:700;font-size:clamp(.8rem,3vw,1rem)}
+#fSeek{width:min(760px,100%);accent-color:#ffd27a;height:28px}
+.book .play{background:var(--gold);color:#17362f;border:0;font-weight:800;margin-top:6px;width:100%;min-height:44px}.book .play:hover{background:#ffe0a0}
+.cup{display:flex;justify-content:center;animation:cupPop .9s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 0 18px #ffc83d)}@keyframes cupPop{from{transform:scale(.2) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.cup{animation:none}}
+</style>
+<div id="app">
+  <canvas id="gl" aria-label="جزيرة الحركة"></canvas>
+  <div id="signs"></div>
+  <div id="tags"></div>
+  <div id="scopeFx" hidden></div>
+  <div id="hurt"></div>
+  <div id="heat" hidden><span id="heatTxt"></span></div>
+  <div id="hud" hidden>
+    <div class="top"><div class="chip" id="hearts"></div><div class="chip" id="count"></div><div class="chip" id="goalBox"><span id="arrow">▲</span><span id="goal"></span><span id="dist"></span></div></div>
+    <div id="side"><canvas id="mini" width="224" height="224" aria-label="الخريطة المصغرة"></canvas><div class="row"><button id="bMap">خريطة</button><button id="bPause">إيقاف</button></div><button id="bBook" class="sigma">Σ القوانين</button></div>
+    <div id="bossbar" hidden><span id="bossname"></span><div><span id="bossfill"></span></div></div>
+    <button id="prompt" hidden></button>
+    <div id="stick" aria-label="عصا الحركة"><div id="knob"></div></div>
+    <div id="acts"><button id="bJump">قفز</button><button id="bAct">تفاعل</button><button id="bPulse">نبضة</button><button id="bShield">درع</button><button id="bScope">رصد</button><button id="bSword">عصا</button><button id="bThrow">رمي</button></div>
+  </div>
+  <div id="film" hidden>
+    <div class="ftop"><button id="fClose">✕ رجوع للّعبة</button><button id="fPlay" aria-label="إيقاف مؤقت">⏸</button><strong id="fTitle"></strong></div>
+    <div id="fRead" aria-live="off"></div>
+    <div class="fbot"><p id="fCap" aria-live="polite"></p><input type="range" id="fSeek" min="0" max="1000" value="0" aria-label="شريط الفيديو"></div>
+  </div>
+  <div id="toast" hidden role="status"></div>
+  <div id="intro" hidden><p id="caption" aria-live="polite"></p><button id="skip">تخطّي</button></div>
+  <section id="lab" hidden></section>
+  <div id="modal" hidden></div>
+  <div id="title">
+    <h1>ليان وجزيرة الحركة</h1>
+    <p>انطفأت بلورة التوازن. استكشفي الجزيرة، جرّبي قوانين الفيزياء بيديكِ، واهزمي العملاق المختل.</p>
+    <div class="row"><button class="primary" id="cont" hidden>متابعة المغامرة</button><button class="primary" id="start">ابدئي المغامرة</button></div>
+    <small>تعمل باللمس ولوحة المفاتيح ويد الألعاب · يُفضّل تشغيل الصوت</small>
+  </div>
+</div>
+<script>addEventListener('error',e=>{if(document.getElementById('fail'))return;if(!/webgl2/.test(e.message))return;const d=document.createElement('div');d.id='fail';d.style.background='#0d2230';d.textContent='متصفحك لا يدعم WebGL2 اللازم لتشغيل اللعبة. جرّبي متصفحاً أحدث.';document.getElementById('app').appendChild(d)})</script>
+<script>
+(()=>{
+'use strict';
+/* ===== محرك رسوم صغير (WebGL2) ===== */
+const M4={
+  id(){const m=new Float32Array(16);m[0]=m[5]=m[10]=m[15]=1;return m},
+  mul(a,b,o=new Float32Array(16)){for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o},
+  persp(f,as,n,fa){const t=1/Math.tan(f/2),m=new Float32Array(16);m[0]=t/as;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m},
+  ortho(s,n,f){const m=M4.id();m[0]=1/s;m[5]=1/s;m[10]=-2/(f-n);m[14]=-(f+n)/(f-n);return m},
+  look(e,t){let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2],l=Math.hypot(zx,zy,zz)||1;zx/=l;zy/=l;zz/=l;
+    let xx=zz,xy=0,xz=-zx;l=Math.hypot(xx,xz)||1;xx/=l;xz/=l;
+    const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
+    return new Float32Array([xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1])},
+  trs(p,r,s){const [x,y,z]=r,cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y),cz=Math.cos(z),sz=Math.sin(z);
+    /* R = Ry * Rx * Rz */
+    return new Float32Array([
+      (cy*cz+sy*sx*sz)*s[0],(cx*sz)*s[0],(-sy*cz+cy*sx*sz)*s[0],0,
+      (-cy*sz+sy*sx*cz)*s[1],(cx*cz)*s[1],(sy*sz+cy*sx*cz)*s[1],0,
+      (sy*cx)*s[2],(-sx)*s[2],(cy*cx)*s[2],0,
+      p[0],p[1],p[2],1])}
+};
+const hex=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
+
+/* ---------- الأشكال ---------- */
+function triGeo(){return{p:[],n:[],c:[]}}
+function pushTri(g,a,b,c,col=[1,1,1]){
+  const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+  let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+  for(const v of[a,b,c]){g.p.push(v[0],v[1],v[2]);g.n.push(nx,ny,nz);g.c.push(col[0],col[1],col[2])}
+}
+const quad=(g,a,b,c,d,col)=>{pushTri(g,a,b,c,col);pushTri(g,a,c,d,col)};
+function boxGeo(){const g=triGeo(),h=.5,v=(x,y,z)=>[x*h,y*h,z*h];
+  quad(g,v(-1,-1,1),v(1,-1,1),v(1,1,1),v(-1,1,1));quad(g,v(1,-1,-1),v(-1,-1,-1),v(-1,1,-1),v(1,1,-1));
+  quad(g,v(1,-1,1),v(1,-1,-1),v(1,1,-1),v(1,1,1));quad(g,v(-1,-1,-1),v(-1,-1,1),v(-1,1,1),v(-1,1,-1));
+  quad(g,v(-1,1,1),v(1,1,1),v(1,1,-1),v(-1,1,-1));quad(g,v(-1,-1,-1),v(1,-1,-1),v(1,-1,1),v(-1,-1,1));return g}
+function cylGeo(rt=.5,rb=.5,seg=12){const g=triGeo();for(let i=0;i<seg;i++){const a=i/seg*6.28318,b=(i+1)/seg*6.28318,
+  t=(q,r,y)=>[Math.sin(q)*r,y,Math.cos(q)*r];
+  quad(g,t(a,rb,-.5),t(b,rb,-.5),t(b,rt,.5),t(a,rt,.5));
+  if(rt>0)pushTri(g,[0,.5,0],t(a,rt,.5),t(b,rt,.5));pushTri(g,[0,-.5,0],t(b,rb,-.5),t(a,rb,-.5))}
+  /* normals ملساء للجوانب */
+  return g}
+function sphereGeo(w=16,h=12){const g=triGeo(),pt=(i,j)=>{const a=i/w*6.28318,b=j/h*3.14159;return[.5*Math.sin(b)*Math.sin(a),.5*Math.cos(b),.5*Math.sin(b)*Math.cos(a)]};
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=pt(i,j),b=pt(i,j+1),c=pt(i+1,j+1),d=pt(i+1,j);if(j<h-1)pushTri(g,a,b,c);if(j>0)pushTri(g,a,c,d)}
+  for(let i=0;i<g.p.length;i+=3){g.n[i]=g.p[i]*2;g.n[i+1]=g.p[i+1]*2;g.n[i+2]=g.p[i+2]*2}return g}
+function rockGeo(seed=1){const g=sphereGeo(7,5),f=(x,y,z)=>1+.28*Math.sin(x*13.1+seed)*Math.cos(y*11.7+seed*2)+.18*Math.sin(z*17.3+seed*3),o=triGeo();
+  for(let i=0;i<g.p.length;i+=9){const v=[0,1,2].map(k=>{const x=g.p[i+k*3],y=g.p[i+k*3+1],z=g.p[i+k*3+2],s=f(x,y,z);return[x*s,y*s,z*s]});pushTri(o,...v)}return o}
+function gearGeo(teeth=10){const g=triGeo(),n=teeth*4,r=i=>((i%4)<2?.5:.39),pt=(i,y,rr)=>{const a=i/n*6.28318;return[Math.sin(a)*rr,Math.cos(a)*rr,y]};
+  for(let i=0;i<n;i++){const a=r(i),b=r(i),h=.1,i2=i+1;
+    pushTri(g,[0,0,h],pt(i2,h,b),pt(i,h,a));pushTri(g,[0,0,-h],pt(i,-h,a),pt(i2,-h,b));
+    quad(g,pt(i,-h,a),pt(i,h,a),pt(i2,h,b),pt(i2,-h,b));
+    if(r(i2)!==a){quad(g,pt(i2,-h,a),pt(i2,h,a),pt(i2,h,r(i2)),pt(i2,-h,r(i2)))}}return g}
+function torusGeo(R=.5,r=.06,s=28,t=8){const g=triGeo(),pt=(i,j)=>{const a=i/s*6.28318,b=j/t*6.28318;return[(R+r*Math.cos(b))*Math.cos(a),r*Math.sin(b),(R+r*Math.cos(b))*Math.sin(a)]};
+  for(let i=0;i<s;i++)for(let j=0;j<t;j++)quad(g,pt(i,j),pt(i,j+1),pt(i+1,j+1),pt(i+1,j));return g}
+/* دمج أجسام ثابتة في شبكة واحدة */
+function bakeInto(out,geo,pos,rot,scale,col){const m=M4.trs(pos,rot,scale);
+  for(let i=0;i<geo.p.length;i+=9){const v=[0,1,2].map(k=>{const x=geo.p[i+k*3],y=geo.p[i+k*3+1],z=geo.p[i+k*3+2];
+    return[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]]});pushTri(out,v[0],v[1],v[2],col)}}
+
+/* ---------- العقد ---------- */
+class Node3{
+  constructor(mesh=null,color=0xffffff,o={}){this.mesh=mesh;this.color=hex(color);this.p=[0,0,0];this.r=[0,0,0];this.s=[1,1,1];this.children=[];this.visible=true;this.glow=0;this.alpha=1;this.shadow=true;Object.assign(this,o)}
+  add(...n){this.children.push(...n);return n[0]}
+  at(x,y,z){this.p=[x,y,z];return this}
+  size(x,y=x,z=x){this.s=[x,y,z];return this}
+  rot(x,y=0,z=0){this.r=[x,y,z];return this}
+  tint(c){this.color=hex(c);return this}
+}
+
+const VS=`#version 300 es
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;
+uniform mat4 uM,uVP,uL;out vec3 vN,vW,vC;out vec4 vS;
+void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=normalize(transpose(inverse(mat3(uM)))*aN);vC=aC;vS=uL*w;gl_Position=uVP*w;}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;
+in vec3 vN,vW,vC;in vec4 vS;uniform vec3 uColor,uSun,uFog,uCam,uSky,uGround;uniform float uGlow,uAlpha,uShadowOn,uNear,uFar,uSunI,uWater,uTime;
+uniform sampler2DShadow uMap;uniform vec4 uLamp;out vec4 o;
+void main(){vec3 n=normalize(vN);vec3 base=uColor*vC;
+ if(uWater>.5){n=normalize(vec3(sin(vW.x*.45+uTime*1.3)*.09+sin(vW.z*.9-uTime)*.05,1.,cos(vW.z*.5+uTime)*.09));}
+ float d=max(dot(n,uSun),0.),sh=1.;
+ if(uShadowOn>.5){vec3 s=vS.xyz/vS.w*.5+.5;if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.&&s.z<1.){sh=0.;float t=1./1536.;
+   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)sh+=texture(uMap,vec3(s.xy+vec2(i,j)*t,s.z-.0016));sh/=9.;}}
+ vec3 amb=mix(uGround,uSky,n.y*.5+.5);
+ vec3 c=base*(amb+vec3(1.,.9,.74)*d*sh*uSunI);
+ vec3 L=uLamp.xyz-vW;float ld=length(L);c+=base*vec3(1.,.72,.4)*uLamp.w*max(dot(n,L/ld),0.)*max(0.,1.-ld/15.);
+ vec3 V=normalize(uCam-vW);float rim=pow(1.-max(dot(n,V),0.),3.);c+=uSky*rim*.18;
+ if(uWater>.5){c+=vec3(1.,.95,.8)*pow(max(dot(reflect(-uSun,n),V),0.),60.)*.8;}
+ c=mix(c,base,uGlow);
+ float f=smoothstep(uNear,uFar,length(uCam-vW));c=mix(c,uFog,f*(1.-uGlow*.6));
+ o=vec4(c,uAlpha);}`;
+const SVS=`#version 300 es
+layout(location=0) in vec3 aP;uniform mat4 uM,uL;void main(){gl_Position=uL*uM*vec4(aP,1.);}`;
+const SFS=`#version 300 es
+precision mediump float;void main(){}`;
+
+class Renderer{
+  constructor(canvas){
+    const gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'});if(!gl)throw new Error('webgl2');
+    this.gl=gl;this.canvas=canvas;this.prog=this.program(VS,FS);this.sprog=this.program(SVS,SFS);
+    this.u={};for(const n of['uM','uVP','uL','uColor','uSun','uFog','uCam','uSky','uGround','uGlow','uAlpha','uShadowOn','uNear','uFar','uMap','uSunI','uLamp','uWater','uTime'])this.u[n]=gl.getUniformLocation(this.prog,n);
+    this.su={uM:gl.getUniformLocation(this.sprog,'uM'),uL:gl.getUniformLocation(this.sprog,'uL')};
+    this.SIZE=1536;const t=this.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,this.SIZE,this.SIZE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    this.fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,this.fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    this.shadows=true;this.quality=1;this.vp=M4.id();
+  }
+  program(v,f){const gl=this.gl,p=gl.createProgram();for(const[type,src]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}gl.linkProgram(p);
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
+  mesh(g){const gl=this.gl,vao=gl.createVertexArray();gl.bindVertexArray(vao);
+    [g.p,g.n,g.c].forEach((d,i)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0)});
+    gl.bindVertexArray(null);return{vao,count:g.p.length/3}}
+  collect(n,parent,list){if(!n.visible)return;const local=M4.trs(n.p,n.r,n.s),w=parent?M4.mul(parent,local):local;
+    if(n.mesh)list.push([n,w]);for(const c of n.children)this.collect(c,w,list)}
+  render(scene,cam,env){
+    const gl=this.gl,c=this.canvas,dpr=Math.min(devicePixelRatio||1,1.75)*this.quality,w=Math.max(1,c.clientWidth*dpr|0),h=Math.max(1,c.clientHeight*dpr|0);
+    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    const list=[];this.collect(scene,null,list);
+    const sun=env.sun,f=cam.focus,L=M4.mul(M4.ortho(34,1,120),M4.look([f[0]+sun[0]*60,f[1]+sun[1]*60,f[2]+sun[2]*60],f));
+    gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+    if(this.shadows){gl.bindFramebuffer(gl.FRAMEBUFFER,this.fbo);gl.viewport(0,0,this.SIZE,this.SIZE);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(this.sprog);gl.uniformMatrix4fv(this.su.uL,false,L);
+      for(const[n,m]of list){if(!n.shadow||n.alpha<1||n.glow>.6)continue;gl.uniformMatrix4fv(this.su.uM,false,m);gl.bindVertexArray(n.mesh.vao);gl.drawArrays(gl.TRIANGLES,0,n.mesh.count)}
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+    gl.viewport(0,0,w,h);gl.clearColor(env.fog[0],env.fog[1],env.fog[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const asp=w/h,fov=asp<1?1.2:.92;
+    this.vp=M4.mul(M4.persp(fov,asp,.3,400),M4.look(cam.eye,cam.target));
+    gl.useProgram(this.prog);const u=this.u;
+    gl.uniformMatrix4fv(u.uVP,false,this.vp);gl.uniformMatrix4fv(u.uL,false,L);gl.uniform3fv(u.uSun,sun);gl.uniform3fv(u.uFog,env.fog);gl.uniform3fv(u.uCam,cam.eye);
+    gl.uniform3fv(u.uSky,env.sky);gl.uniform3fv(u.uGround,env.ground);gl.uniform1f(u.uShadowOn,this.shadows?1:0);gl.uniform1f(u.uNear,env.near);gl.uniform1f(u.uFar,env.far);
+    gl.uniform1f(u.uSunI,env.sunI);gl.uniform4fv(u.uLamp,env.lamp);gl.uniform1f(u.uTime,env.time);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.uniform1i(u.uMap,0);
+    const draw=([n,m])=>{gl.uniformMatrix4fv(u.uM,false,m);gl.uniform3fv(u.uColor,n.color);gl.uniform1f(u.uGlow,n.glow);gl.uniform1f(u.uAlpha,n.alpha);gl.uniform1f(u.uWater,n.water?1:0);gl.bindVertexArray(n.mesh.vao);gl.drawArrays(gl.TRIANGLES,0,n.mesh.count)};
+    const clear=[];for(const it of list){if(it[0].alpha<1)clear.push(it);else draw(it)}
+    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);clear.forEach(draw);gl.depthMask(true);gl.bindVertexArray(null);
+  }
+  project(p){const m=this.vp,x=p[0],y=p[1],z=p[2],w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<.5)return null;
+    return[((m[0]*x+m[4]*y+m[8]*z+m[12])/w*.5+.5)*this.canvas.clientWidth,(.5-(m[1]*x+m[5]*y+m[9]*z+m[13])/w*.5)*this.canvas.clientHeight]}
+}
+/* ===== الصوت ===== */
+const SFX={ctx:null,mv:.7,sv:.8,
+  init(){if(this.ctx){this.ctx.resume();return}try{const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();
+    this.sg=this.ctx.createGain();this.mg=this.ctx.createGain();this.sg.connect(this.ctx.destination);this.mg.connect(this.ctx.destination);this.vol();this.beat=0;setInterval(()=>this.music(),420)}catch(e){}},
+  vol(){if(this.ctx){this.sg.gain.value=this.sv*.5;this.mg.gain.value=this.mv*.16}},
+  tone(f,d,type='sine',to=null,g=this.sg,a=.5,delay=0){if(!this.ctx)return;const c=this.ctx,t=c.currentTime+delay,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+    v.gain.setValueAtTime(.001,t);v.gain.exponentialRampToValueAtTime(a,t+.02);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(g);o.start(t);o.stop(t+d+.05)},
+  music(){if(!this.ctx||this.mv<=0||document.hidden)return;const i=this.beat++,tense=this.tense,sc=tense?[146.8,174.6,196,220,233]:[261.6,293.7,329.6,392,440,523.3];
+    const mel=[0,2,4,3,1,3,2,-1,4,5,3,2,0,1,2,-1];const n=mel[i%16];if(n>=0)this.tone(sc[n%sc.length],tense?.35:.9,'triangle',null,this.mg,.35);
+    if(i%4===0)this.tone(sc[[0,3,1,2][(i>>2)%4]%sc.length]/2,1.6,'sine',null,this.mg,.6);if(tense&&i%2===0)this.tone(73,.2,'square',50,this.mg,.2)},
+  jump(){this.tone(300,.18,'square',620,undefined,.18)},coin(){this.tone(880,.12,'sine');this.tone(1318,.3,'sine',null,undefined,.5,.09)},
+  hit(){this.tone(150,.25,'sawtooth',45)},hurt(){this.tone(330,.35,'square',90,undefined,.3)},bell(){this.tone(1046,1.1,'sine');this.tone(1568,.8,'sine',null,undefined,.25)},
+  win(){[523,659,784,1046].forEach((f,i)=>this.tone(f,.4,'triangle',null,undefined,.5,i*.12))},bad(){this.tone(220,.3,'triangle',160)},
+  pulse(){this.tone(200,.3,'sine',900)},scan(){this.tone(1200,.2,'sine',1800,undefined,.25)},boom(){this.tone(90,.6,'sawtooth',30,undefined,.7)},click(){this.tone(600,.05,'square',null,undefined,.15)}
+};
+/* ===== العالم ===== */
+const R=new Renderer(document.getElementById('gl'));
+const MS={box:R.mesh(boxGeo()),cyl:R.mesh(cylGeo()),cyl6:R.mesh(cylGeo(.5,.5,6)),cone:R.mesh(cylGeo(0,.5,9)),sph:R.mesh(sphereGeo()),rock:R.mesh(rockGeo(2)),rock2:R.mesh(rockGeo(7)),gear:R.mesh(gearGeo(10)),ring:R.mesh(torusGeo(.5,.045))};
+const scene=new Node3();
+const N=(m,c,o)=>new Node3(MS[m]||null,c,o);
+function put(parent,m,color,x,y,z,sx=1,sy=sx,sz=sx,o){const n=N(m,color,o).at(x,y,z).size(sx,sy,sz);parent.add(n);return n}
+const grp=(parent,x=0,y=0,z=0)=>{const n=new Node3().at(x,y,z);parent.add(n);return n};
+
+const ZONES={
+  camp:{x:0,z:30,r:8,name:'المخيم'},
+  force:{x:-27,z:19,r:11,name:'ساحة القوة',color:0xff8a4c},
+  energy:{x:27,z:17,r:12,name:'منحدر الطاقة',color:0xffd24c},
+  friction:{x:-34,z:-8,r:11,name:'مضمار الاحتكاك',color:0x7fd8ff},
+  momentum:{x:33,z:-10,r:11,name:'حلبة الزخم',color:0xc79bff},
+  torque:{x:-24,z:-34,r:11,name:'قاعة التروس',color:0x5ee0a8},
+  cave:{x:25,z:-36,r:7,name:'كهف الصدى',color:0x8f9bb8},
+  boss:{x:0,z:-47,r:13,name:'عرين العملاق',color:0xff5470}
+};
+const LEVEL=1.1;
+const smooth=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)};
+function heightAt(x,z){
+  if(x>150)return 0;
+  let h=LEVEL+Math.max(0,Math.sin(x*.13)*Math.cos(z*.11)+.5*Math.sin(x*.07+z*.17))*2.4;
+  let flat=0;for(const k in ZONES){const q=ZONES[k],d=Math.hypot(x-q.x,z-q.z);flat=Math.max(flat,1-smooth(q.r,q.r+6,d))}
+  flat=Math.max(flat,1-smooth(7,13,Math.hypot(x,z-2)));
+  h=h*(1-flat)+LEVEL*flat;
+  const d=Math.hypot(x,z*1.02);return h-(h+3.2)*smooth(62,74,d);
+}
+const colliders=[]; /* {x,z,r} */
+let seedV=7;const rnd=()=>(seedV=(seedV*16807)%2147483647)/2147483647;
+
+(function buildIsland(){
+  const g=triGeo(),step=2,E=76;
+  const V=(x,z)=>[x,heightAt(x,z),z];
+  for(let x=-E;x<E;x+=step)for(let z=-E;z<E;z+=step){
+    const a=V(x,z),b=V(x,z+step),c=V(x+step,z+step),d=V(x+step,z);
+    for(const t of[[a,b,c],[a,c,d]]){
+      const cx=(t[0][0]+t[1][0]+t[2][0])/3,cy=(t[0][1]+t[1][1]+t[2][1])/3,cz=(t[0][2]+t[1][2]+t[2][2])/3;
+      let col=cy<-.2?0x8a7a5c:cy<.75?0xe6cf93:cy>2.6?0x4f9a58:0x6fbd5a;
+      /* ممرات ترابية من المخيم */
+      if(cy>.9&&cy<1.5){for(const k in ZONES){if(k==='camp')continue;const q=ZONES[k],ax=0,az=4,dx=q.x-ax,dz=q.z-az,t2=Math.max(0,Math.min(1,((cx-ax)*dx+(cz-az)*dz)/(dx*dx+dz*dz)));
+          if(Math.hypot(cx-ax-dx*t2,cz-az-dz*t2)<1.7)col=0xc9a56b}
+        if(Math.abs(cx)<1.7&&cz>3&&cz<32)col=0xc9a56b;
+        for(const k in ZONES){const q=ZONES[k];if(Math.hypot(cx-q.x,cz-q.z)<q.r*.75)col=k==='boss'?0x6b5a72:k==='cave'?0x8a8478:0xb9ad8e}}
+      const j=.92+rnd()*.14,cc=hex(col).map(v=>v*j);pushTri(g,t[0],t[1],t[2],cc)}}
+  scene.add(new Node3(R.mesh(g)));
+  /* النباتات والصخور */
+  const veg=triGeo(),cone=cylGeo(0,.5,7),trunk=cylGeo(.35,.5,6),rk=rockGeo(3),leaf=sphereGeo(6,4),blade=cylGeo(0,.5,3);
+  const free=(x,z,m)=>{for(const k of['force','energy','friction','momentum','torque']){const q=ZONES[k];if(m>=0&&Math.abs(x-q.x)<12&&z>q.z-2&&z<q.z+30)return false}for(const k in ZONES){const q=ZONES[k];if(Math.hypot(x-q.x,z-q.z)<q.r+m)return false}
+    if(Math.hypot(x,z-2)<8||Math.abs(x)<3&&z>0)return false;
+    for(const k in ZONES){const q=ZONES[k],dx=q.x,dz=q.z-4,t=Math.max(0,Math.min(1,(x*dx+(z-4)*dz)/(dx*dx+dz*dz||1)));if(Math.hypot(x-dx*t,z-4-dz*t)<2.6)return false}return true};
+  for(let i=0,n=0;i<900&&n<120;i++){const x=rnd()*124-62,z=rnd()*124-62,y=heightAt(x,z);if(y<.9||!free(x,z,1))continue;n++;
+    const s=.8+rnd()*.8;
+    if(rnd()<.55){bakeInto(veg,trunk,[x,y+.8*s,z],[0,0,0],[.45*s,1.6*s,.45*s],hex(0x7a5236));
+      [[1.9,2.3,0x2f7d4f],[2.8,1.8,0x39905a],[3.6,1.25,0x49a566]].forEach(([h,w,c])=>bakeInto(veg,cone,[x,y+h*s,z],[0,rnd()*3,0],[w*s,1.5*s,w*s],hex(c)))}
+    else{bakeInto(veg,trunk,[x,y+1.1*s,z],[0,0,.07],[.4*s,2.2*s,.4*s],hex(0x8a6240));
+      const c=hex(rnd()<.2?0xe0a23d:0x4da65a);for(let k=0;k<3;k++)bakeInto(veg,leaf,[x+(rnd()-.5)*1.2*s,y+(2.4+rnd()*.7)*s,z+(rnd()-.5)*1.2*s],[0,0,0],[1.6*s,1.3*s,1.6*s],c)}
+    colliders.push({x,z,r:.4*s})}
+  for(let i=0;i<90;i++){const x=rnd()*130-65,z=rnd()*130-65,y=heightAt(x,z);if(y<.4||!free(x,z,0))continue;const s=.4+rnd()*1.3;
+    bakeInto(veg,rk,[x,y+s*.2,z],[rnd(),rnd()*6,0],[s,s*.8,s],hex(0x93908c));if(s>.9)colliders.push({x,z,r:s*.45})}
+  for(let i=0;i<1100;i++){const x=rnd()*124-62,z=rnd()*124-62,y=heightAt(x,z);if(y<.9||!free(x,z,-3))continue;
+    if(rnd()<.12){bakeInto(veg,leaf,[x,y+.28,z],[0,0,0],[.2,.16,.2],hex([0xff7aa8,0xffe066,0xffffff,0xb69cff][i%4]))}
+    bakeInto(veg,blade,[x,y+.14,z],[0,rnd()*6,(rnd()-.5)*.4],[.14,.35,.14],hex(0x58a84c))}
+  scene.add(new Node3(R.mesh(veg)));
+})();
+const sea=put(scene,'box',0x2a9fb8,0,-.75,0,700,.4,700,{water:true,shadow:false});
+/* غيوم */
+const clouds=grp(scene);for(let i=0;i<12;i++){const a=i/12*6.28,d=95+rnd()*50,c=grp(clouds,Math.sin(a)*d,24+rnd()*14,Math.cos(a)*d);
+  for(let k=0;k<4;k++)put(c,'sph',0xfff6ec,k*3-4.5,rnd(),rnd()*2,5+rnd()*3,3,4,{glow:.65,shadow:false})}
+
+/* البلورة المركزية: رمز التوازن */
+const monument=grp(scene,0,LEVEL,2);
+put(monument,'cyl6',0x8d8779,0,.25,0,6,.5,6);put(monument,'cyl6',0xa9a291,0,.65,0,4,.4,4);
+const heart=put(monument,'rock',0x6a6f7c,0,3.4,0,1.4,2.2,1.4,{glow:.15});
+const halo=put(monument,'ring',0xffd98a,0,3.4,0,4,4,4,{glow:.8});
+const halo2=put(monument,'ring',0x8ae8ff,0,3.4,0,3.2,3.2,3.2,{glow:.8});
+const pips=['force','energy','friction','momentum','torque'].map((k,i)=>{const a=i/5*6.283;put(monument,'cyl',0x777166,Math.sin(a)*2.5,1,Math.cos(a)*2.5,.45,1,.45);
+  return put(monument,'sph',0x4a4a55,Math.sin(a)*2.5,1.75,Math.cos(a)*2.5,.5)});
+colliders.push({x:0,z:2,r:2.9});
+
+/* المخيم */
+(function(){const c=grp(scene,6,LEVEL,32);
+  put(c,'cone',0xe9764f,0,1.4,0,4.6,2.8,4.6);put(c,'cone',0x7a3a2c,0,.7,1.8,1.3,1.4,.7);colliders.push({x:6,z:32,r:2});
+  const f=grp(scene,-4,LEVEL,31);for(let i=0;i<7;i++)put(f,'rock2',0x77736c,Math.sin(i)*.8,.1,Math.cos(i)*.8,.4);
+  put(f,'cyl6',0x6b4226,0,.2,0,.25,1.4,.25).rot(1.57,.7);put(f,'cyl6',0x6b4226,0,.25,0,.25,1.4,.25).rot(1.57,-.7);
+  scene.flame=put(f,'cone',0xffb13d,0,.75,0,.6,1.1,.6,{glow:1,shadow:false});colliders.push({x:-4,z:31,r:.9})})();
+
+/* لافتة ومنارة لكل منطقة */
+const beacons={};
+for(const k in ZONES){if(k==='camp')continue;const q=ZONES[k];const bz=k==='boss'?q.z+13:q.z+8.2,bx=q.x+(k==='boss'?5:-7);
+  put(scene,'cyl6',0x6e675c,bx,LEVEL+1.7,bz,.35,3.4,.35);
+  beacons[k]=put(scene,'rock',q.color,bx,LEVEL+4,bz,.8,1.2,.8,{glow:.75});colliders.push({x:bx,z:bz,r:.35})}
+
+/* ---------- ليان ---------- */
+function makeLayan(){
+  const root=grp(scene),body=grp(root);
+  const hips=grp(body,0,.78,0);
+  const leg=sx=>{const j=grp(hips,sx,0,0);put(j,'cyl',0x34405e,0,-.3,0,.23,.6,.23);put(j,'box',0x8a4a32,0,-.66,.06,.25,.22,.42);return j};
+  const torso=grp(hips,0,0,0);
+  put(torso,'cyl',0x1fa38f,0,.36,0,.62,.74,.45);put(torso,'box',0xf4e2b8,0,.4,.22,.12,.55,.05);put(torso,'cyl',0x6b3f2a,0,.02,0,.6,.1,.45);
+  put(torso,'box',0xe08a3c,0,.4,-.32,.44,.5,.24);put(torso,'cyl',0xf0b25a,0,.7,-.32,.18,.46,.18).rot(0,0,1.57);
+  put(torso,'ring',0xff6f61,0,.74,0,.46,1.6,.42);
+  const arm=sx=>{const j=grp(torso,sx,.62,0);put(j,'cyl',0x1fa38f,0,-.2,0,.17,.42,.17);put(j,'cyl',0xdba27a,0,-.48,0,.13,.2,.13);put(j,'sph',0xdba27a,0,-.62,0,.17);return j};
+  const head=grp(torso,0,1.05,0);
+  put(head,'sph',0xdba27a,0,0,0,.58,.6,.56);
+  put(head,'sph',0x3a2218,0,.09,-.06,.66,.56,.62);put(head,'sph',0x3a2218,.08,.22,.14,.46,.2,.3).rot(0,0,-.2);
+  const pony=grp(head,0,.14,-.34);put(pony,'sph',0xff6f61,0,0,0,.17);put(pony,'sph',0x3a2218,0,-.16,-.1,.26,.42,.24);put(pony,'sph',0x3a2218,0,-.42,-.1,.17,.28,.16);
+  for(const s of[-1,1]){put(head,'sph',0xffffff,s*.12,0,.25,.12,.13,.07,{glow:.4});put(head,'sph',0x2b1a14,s*.12,0,.285,.07,.085,.04);put(head,'box',0x3a2218,s*.12,.1,.27,.13,.025,.02)}
+  put(head,'box',0xa4554a,0,-.14,.26,.11,.025,.03);
+  const legs=[leg(-.15),leg(.15)],arms=[arm(-.4),arm(.4)];
+  const scope=grp(arms[1],0,-.66,.1);put(scope,'box',0x2c3450,0,0,0,.2,.16,.26);put(scope,'sph',0x6ff5e6,0,0,.15,.12,.12,.08,{glow:1});scope.visible=false;
+  const shield=put(root,'sph',0x7fe9ff,0,1.15,0,2.4,2.6,2.4,{alpha:.28,glow:.7,shadow:false});shield.visible=false;
+  return{root,body,hips,torso,head,pony,legs,arms,scope,shield};
+}
+function animateLayan(L,t,speed,air,scoping){
+  const w=Math.sin(t*10),k=Math.min(1,speed/5);
+  L.legs[0].r[0]=air?-.7:w*.85*k;L.legs[1].r[0]=air?.35:-w*.85*k;
+  L.arms[0].r=[air?-2.4:-w*.7*k,0,-.12];L.arms[1].r=[scoping?-1.45:air?-2.4:w*.7*k,0,.12];
+  L.hips.p[1]=.78+Math.abs(Math.cos(t*10))*.07*k+Math.sin(t*2)*.012;
+  L.torso.r[0]=.12*k;L.head.r[1]=k<.05&&!scoping?Math.sin(t*.7)*.35:0;L.pony.r[0]=.2+k*.5+Math.sin(t*9)*.12*k;L.scope.visible=!!scoping;
+}
+/* ===== التجارب الفيزيائية ===== */
+const G9=9.8, f1=v=>(Math.round(v*10)/10).toFixed(1);
+const stationRoot={};
+function station(k){const q=ZONES[k],g=grp(scene,q.x,LEVEL,q.z);stationRoot[k]=g;return g}
+function solid(k,x0,x1,z=0,r=.7){const q=ZONES[k];for(let x=x0;x<=x1+.01;x+=r*1.5)colliders.push({x:q.x+x,z:q.z+z,r,st:k})}
+function pad(g,x,z,w,d,c){return put(g,'box',c,x,.06,z,w,.08,d,{glow:.45})}
+function ruler(g,x0,len,z){for(let i=0;i<=len;i++)put(g,'box',0xffffff,x0+i,.07,z,.07,.06,i%5?.35:.8,{glow:.5})}
+
+const LABS={};
+/* 1) القوة */
+(function(){const g=station('force');
+  put(g,'box',0x7b6e5d,.5,.02,0,15,.04,2.4);ruler(g,-6,13,1.4);
+  const target=pad(g,0,0,2,2.2,0x57d977);
+  const box=grp(g,-6,.65,0);put(box,'box',0xb9793f,0,0,0,1.2,1.2,1.2);put(box,'box',0x7d4e27,0,0,0,1.26,.18,1.26);put(box,'box',0x7d4e27,0,0,0,.18,1.26,1.26);
+  const arrow=grp(g,-8,.7,0),shaft=put(arrow,'box',0xff6f4a,0,0,0,1,.18,.18,{glow:.7}),tip=put(arrow,'cone',0xff6f4a,0,0,0,.55,.6,.55,{glow:.7}).rot(0,0,-1.5708);
+  put(g,'box',0x5d5348,7.6,.5,0,.4,1,2.4);solid('force',-6,-6,0,.8);
+  let s;
+  LABS.force={
+    title:'تجربة القوة والتسارع',lead:'ادفعي الصندوق بقوة ثابتة لمدة ١٫٥ ثانية ثم اتركيه. أوقفيه فوق المنطقة الخضراء (على بُعد ٦ أمتار).',
+    law:'محصلة القوى = الكتلة × التسارع',halfW:9,
+    controls:[{id:'F',label:'قوة الدفع',min:0,max:100,step:5,val:30,unit:'نيوتن'},{id:'m',label:'كتلة الصندوق',options:[[5,'٥ كغ'],[10,'١٠ كغ'],[20,'٢٠ كغ']],val:10}],
+    reset(v){const fr=.3*v.m*G9;s={...v,t:0,x:0,v:0,fr,a:0,done:false};box.p[0]=-6;box.s=[.8+v.m/40,.8+v.m/40,.8+v.m/40];box.p[1]=.6*box.s[0]+.04;this.draw(v.F)},
+    draw(F){arrow.visible=F>0;const L=.4+F/40,half=.6*box.s[0];arrow.p=[box.p[0]-half-L-.45,box.p[1],0];shaft.p[0]=L/2;shaft.s[0]=L;tip.p[0]=L+.2},
+    step(dt){s.t+=dt;const pushing=s.t<1.5;let a;
+      if(pushing)a=s.v>0||s.F>s.fr?(s.F-s.fr)/s.m:0;else a=s.v>0?-.3*G9:0;
+      s.v=Math.max(0,s.v+a*dt);s.x=Math.min(13,s.x+s.v*dt);if(s.x>=13)s.v=0;s.a=s.v>0?a:0;box.p[0]=-6+s.x;this.draw(pushing?s.F:0);
+      return !pushing&&s.v<=0},
+    measures(){return[['القوة',s.t<1.5?s.F+' ن':'0 ن'],['الاحتكاك',f1(s.v>0?s.fr:Math.min(s.F,s.fr))+' ن'],['التسارع',f1(s.a)+' م/ث²'],['السرعة',f1(s.v)+' م/ث'],['المسافة',f1(s.x)+' م']]},
+    result(){const ok=Math.abs(s.x-6)<=1.05;return{ok,msg:ok?'توقف الصندوق فوق الهدف.':s.x<.05?'لم يتحرك: قوة دفعك لم تتغلب على الاحتكاك.':s.x<6?'توقف قبل الهدف. زيدي القوة.':'تجاوز الهدف. خففي القوة.'}},
+    q:{q:'إذا بقيت محصلة القوى كما هي وتضاعفت كتلة الصندوق، فماذا يحدث للتسارع؟',o:['يتضاعف','يصبح النصف','لا يتغير'],c:1,why:'التسارع = محصلة القوى ÷ الكتلة. مضاعفة الكتلة تجعل التسارع النصف (قانون نيوتن الثاني).'},
+    reward:{badge:'مروّضة القوى',text:'حصلتِ على الدرع، وصارت ضربة العصا بقوة مضاعفة.'},
+    scope:[{p:()=>[g.p[0]+box.p[0],LEVEL+1.9,g.p[2]],t:()=>`صندوق · ${s?s.m:10} كغ · ${f1(s?s.v:0)} م/ث`}],
+    box
+  };LABS.force.reset({F:30,m:10})})();
+
+/* 2) الطاقة */
+(function(){const g=station('energy'),slope=1/1.2,ang=Math.atan(slope),top=5;
+  /* المنحدر: من x=-7 (ارتفاع 5) إلى x=-1 */
+  const len=Math.hypot(6,top);put(g,'box',0xa57a50,-4-Math.sin(ang)*.12,top/2+.05-Math.cos(ang)*.12,0,len,.22,1.8).rot(0,0,-ang);
+  for(const [x,h] of[[-6.8,4.8],[-5,3.3],[-3,1.6]])for(const z of[-.8,.8])put(g,'cyl6',0x6b4b30,x,h/2-.1,z,.22,h-.2,.22);
+  put(g,'box',0xa57a50,2,0,0,6,.14,1.8);
+  for(let h=1;h<=5;h++)put(g,'box',0xfff1c4,-7.5,h,0,.6,.06,.1,{glow:.6});put(g,'cyl6',0xeeeeee,-7.7,2.6,0,.1,5.2,.1);
+  const bell=grp(g,5.9,1.9,0);put(bell,'cone',0xe5b53a,0,-.4,0,1,.9,1);put(bell,'sph',0xe5b53a,0,0,0,.5);
+  for(const z of[-.9,.9])put(g,'cyl6',0x6b4b30,5.9,1.15,z,.2,2.3,.2);put(g,'box',0x6b4b30,5.9,2.3,0,.2,.2,2);
+  const ball=put(g,'sph',0xff8f3f,-4,1,0,.75);put(ball,'ring',0xfff3d0,0,0,0,1.05,1.4,1.05).rot(1.57);
+  solid('energy',-6.5,5.9,0,1);
+  let s;
+  const place=()=>{const x=s.x;const h=x<-1?(-1-x)*slope:0;s.h=h;ball.p=[x+(x<-1?Math.sin(ang)*.37:0),h+.05+(x<-1?Math.cos(ang)*.4:.44),0]};
+  LABS.energy={
+    title:'تجربة تحوّل الطاقة',lead:'اختاري ارتفاع الإطلاق. المطلوب أن تصل الكرة إلى الأرض المستوية بسرعة بين ٧ و ٨ م/ث (بإهمال الاحتكاك).',
+    law:'طاقة الوضع (ك×ج×ع) تتحول إلى طاقة حركية (½ك×س²)',halfW:9.5,
+    controls:[{id:'h',label:'ارتفاع الإطلاق',min:.5,max:5,step:.1,val:1.5,unit:'م'},{id:'m',label:'كتلة الكرة',options:[[1,'١ كغ'],[2,'٢ كغ'],[4,'٤ كغ']],val:2}],
+    reset(v){s={...v,h0:v.h,x:-1-v.h/slope,v:0,t:0,hit:0};ball.s=[.55+v.m*.09,.55+v.m*.09,.55+v.m*.09];bell.r[2]=0;place()},
+    step(dt){s.t+=dt;if(!s.hit){const y0=s.h;if(s.x<-1){s.v+=G9*Math.sin(ang)*dt;s.x+=s.v*Math.cos(ang)*dt;if(s.x>=-1){s.x=-1;s.v=Math.sqrt(2*G9*s.h0)}else s.v=Math.sqrt(2*G9*Math.max(0,s.h0-(-1-s.x)*slope))+.02}
+          else s.x+=s.v*dt;ball.r[2]-=s.v*dt*2;if(s.x>=5.2){s.x=5.2;s.hit=s.t;SFX.bell()}place();return false}
+      bell.r[2]=Math.sin((s.t-s.hit)*12)*.4*Math.exp(-(s.t-s.hit)*2);return s.t-s.hit>1},
+    measures(){const pe=s.m*G9*s.h,ke=s.m*G9*(s.h0-s.h),v=Math.sqrt(2*G9*Math.max(0,s.h0-s.h));return[['الارتفاع',f1(s.h)+' م'],['السرعة',f1(v)+' م/ث'],['طاقة الوضع',f1(pe)+' جول'],['الطاقة الحركية',f1(ke)+' جول'],['المجموع',f1(pe+ke)+' جول']]},
+    bars(){const t=s.h0||1;return[s.h/t,1-s.h/t]},
+    result(){const v=Math.sqrt(2*G9*s.h0),ok=v>=7&&v<=8;return{ok,msg:`سرعة الوصول ${f1(v)} م/ث. `+(ok?'ضمن المدى المطلوب.':v<7?'ارفعي نقطة الإطلاق.':'اخفضي نقطة الإطلاق.')}},
+    q:{q:'أطلقتِ كرة كتلتها ضعف الأولى من الارتفاع نفسه. كم تكون سرعتها أسفل المنحدر؟',o:['الضعف','النصف','السرعة نفسها'],c:2,why:'ك×ج×ع = ½ك×س²، فتُختصر الكتلة من الطرفين: السرعة تعتمد على الارتفاع فقط.'},
+    reward:{badge:'حارسة الطاقة',text:'زاد قلب إضافي، وصارت كرة الطاقة أكبر وأقوى.'},
+    scope:[{p:()=>[g.p[0]+ball.p[0],LEVEL+ball.p[1]+1,g.p[2]],t:()=>`كرة · ${s.m} كغ · طاقة وضع ${Math.round(s.m*G9*s.h)} جول`}]
+  };LABS.energy.reset({h:1.5,m:2})})();
+
+/* 3) الزخم */
+(function(){const g=station('momentum');
+  for(const z of[-.55,.55])put(g,'box',0x565d78,0,.18,z,16,.14,.14);for(let x=-7.5;x<=7.5;x+=1)put(g,'box',0x7a6a58,x,.08,0,.3,.1,1.6);
+  const cart=c=>{const n=grp(g,0,.75,0),b=grp(n);put(b,'box',c,0,0,0,1.4,.8,1.2);put(b,'box',0xffffff,0,.43,0,1.2,.08,1,{glow:.2});for(const x of[-.45,.45])for(const z of[-.62,.62])put(b,'cyl',0x252a3a,x,-.4,z,.45,.18,.45).rot(1.5708);n.b=b;return n};
+  const a=cart(0x9d6bff),b=cart(0x39c2c9);
+  const flag=grp(g,7.7,0,0);put(flag,'cyl6',0xdddddd,0,1.2,-1,.1,2.4,.1);put(flag,'box',0x57d977,-.4,2.15,-1,.8,.5,.08,{glow:.5});
+  solid('momentum',-5,3,0,.9);
+  let s;
+  LABS.momentum={
+    title:'تجربة التصادم والزخم',lead:'صدمي العربة الساكنة (٢ كغ) لتنطلق بسرعة ٤ م/ث تقريباً. جرّبي التصادم المرن والالتصاقي.',
+    law:'الزخم = الكتلة × السرعة، والزخم الكلي محفوظ في التصادم',halfW:9,
+    controls:[{id:'m',label:'كتلة عربتك',options:[[1,'١ كغ'],[2,'٢ كغ'],[4,'٤ كغ']],val:1},{id:'v',label:'سرعتها',min:1,max:8,step:.5,val:3,unit:'م/ث'},{id:'e',label:'نوع التصادم',options:[[1,'مرن (ترتد)'],[0,'التصاقي']],val:1}],
+    reset(v){s={...v,m2:2,x1:-6,x2:0,v1:v.v,v2:0,hit:false,t:0,after:0};const k=.7+v.m*.14;a.b.s=[k,k,k];b.b.s=[.98,.98,.98];a.p=[-6,.35+.45*k,0];b.p=[0,.35+.45*.98,0];s.w=.7*k+.7*.98},
+    step(dt){s.t+=dt;s.x1+=s.v1*dt;s.x2+=s.v2*dt;
+      if(!s.hit&&s.x2-s.x1<=s.w){s.hit=true;s.x1=s.x2-s.w;const u=s.v;if(s.e){s.v1=(s.m-s.m2)/(s.m+s.m2)*u;s.v2=2*s.m/(s.m+s.m2)*u}else s.v1=s.v2=s.m*u/(s.m+s.m2);SFX.hit()}
+      if(s.hit)s.after+=dt;s.x1=Math.max(-7.8,Math.min(7,s.x1));s.x2=Math.min(7.4,s.x2);a.p[0]=s.x1;b.p[0]=s.x2;return s.after>1.6},
+    measures(){return[['سرعة عربتك',f1(s.v1)+' م/ث'],['سرعة الثانية',f1(s.v2)+' م/ث'],['زخم عربتك',f1(s.m*s.v1)],['زخم الثانية',f1(2*s.v2)],['الزخم الكلي',f1(s.m*s.v1+2*s.v2)+' كغ·م/ث']]},
+    result(){const ok=Math.abs(s.v2-4)<=.4;return{ok,msg:`انطلقت العربة الثانية بسرعة ${f1(s.v2)} م/ث. `+(ok?'أصبتِ المطلوب.':s.v2<4?'تحتاج زخماً أكبر.':'الزخم أكبر من اللازم.')}},
+    q:{q:'في التصادم الالتصاقي، أي كمية تبقى محفوظة تماماً؟',o:['الزخم الكلي','الطاقة الحركية','سرعة العربة الأولى'],c:0,why:'الزخم الكلي محفوظ في كل تصادم دون قوى خارجية، أما جزء من الطاقة الحركية فيتحول إلى حرارة وصوت وتشوّه.'},
+    reward:{badge:'سيدة التصادم',text:'صارت كرتك تخترق عدة وحوش، والنبضة أوسع مدى.'},
+    scope:[{p:()=>[g.p[0]+a.p[0],LEVEL+2,g.p[2]],t:()=>`عربة · ${s.m} كغ · زخم ${f1(s.m*s.v1)}`},{p:()=>[g.p[0]+b.p[0],LEVEL+2,g.p[2]],t:()=>`عربة · ٢ كغ · زخم ${f1(2*s.v2)}`}]
+  };LABS.momentum.reset({m:1,v:3,e:1})})();
+
+/* 4) العزم */
+(function(){const g=station('torque');
+  put(g,'box',0x4b5a56,0,2.4,-.9,15,4.8,.4);
+  const gear=(x,y,d,c,z=-.55)=>put(g,'gear',c,x,y,z,d,d,1.6);
+  const g1=gear(-3,2.3,3.4,0xd6a23c),g2=gear(-.55,2.9,1.9,0x62c9a0),g3=gear(1.05,2.1,1.9,0xc9795a);
+  for(const [x,y] of[[-3,2.3],[-.55,2.9],[1.05,2.1]])put(g,'cyl',0x2d3533,x,y,-.3,.45,.5,.45).rot(1.5708);
+  const lever=grp(g,-3,2.3,0),arm=put(lever,'box',0xdfe6e4,0,0,0,1,.18,.18),grip=put(lever,'sph',0xff6f4a,0,0,0,.5,.5,.5,{glow:.4}),force=put(lever,'cone',0xff6f4a,0,0,0,.4,.8,.4,{glow:.8});force.rot(3.1416);
+  for(const x of[3.2,5.8])put(g,'box',0x8a948f,x,2,-.4,.4,4,.7);
+  const gate=put(g,'box',0x5ee0a8,4.5,1.6,-.45,2.2,3.2,.3,{glow:.25});
+  solid('torque',-6.5,6.5,-.9,.9);
+  let s;
+  LABS.torque={
+    title:'تجربة التروس والعزم',lead:'البوابة تحتاج عزماً لا يقل عن ٦٠ نيوتن·متر. افتحيها بقوة لا تزيد على ٣٠ نيوتن.',
+    law:'العزم = القوة × طول الذراع',halfW:8,
+    controls:[{id:'F',label:'قوة يدك',min:10,max:40,step:5,val:35,unit:'نيوتن'},{id:'r',label:'طول ذراع الرافعة',min:.5,max:2.5,step:.1,val:1,unit:'م'}],
+    reset(v){s={...v,t:0,ang:0,open:0,tau:v.F*v.r};gate.p[1]=1.6;this.draw(v)},
+    draw(v){const L=v.r*1.3;arm.p[0]=-L/2;arm.s[0]=L;grip.p[0]=-L;force.p=[-L,.7,0];force.s=[.4,.3+v.F/45,.4];lever.r[2]=0;g1.r[2]=0;g2.r[2]=0;g3.r[2]=0},
+    step(dt){s.t+=dt;const go=s.tau>=59.9;s.ang=go?Math.min(2.2,s.ang+dt*(.5+s.tau/150)):Math.sin(s.t*16)*.04*Math.max(0,1-s.t);
+      lever.r[2]=s.ang;g1.r[2]=s.ang;g2.r[2]=-s.ang*1.8;g3.r[2]=s.ang*1.8;s.open=go?s.ang/2.2:0;gate.p[1]=1.6+s.open*2.7;return go?s.ang>=2.2&&s.t>1:s.t>1.3},
+    measures(){return[['القوة',s.F+' ن'],['طول الذراع',f1(s.r)+' م'],['العزم',f1(s.tau)+' ن·م'],['المطلوب','60 ن·م'],['فتح البوابة',Math.round(s.open*100)+'%']]},
+    result(){const open=s.tau>=59.9,ok=open&&s.F<=30;return{ok,msg:ok?'انفتحت البوابة بقوة صغيرة وذراع طويلة.':open?'انفتحت، لكن بقوة أكبر من ٣٠ نيوتن. استفيدي من الذراع.':'لم تتحرك التروس: العزم أقل من المطلوب.'}},
+    q:{q:'كيف تحصلين على العزم نفسه بنصف القوة؟',o:['أضاعف طول الذراع','أقصّر الذراع للنصف','أدفع بسرعة أكبر'],c:0,why:'العزم = القوة × الذراع. إذا صارت القوة النصف وجب أن يتضاعف طول الذراع.'},
+    reward:{badge:'مهندسة التروس',text:'صارت ضربة العصا دورانية حولك، واستيقظ «حارس التروس».'},
+    scope:[{p:()=>[g.p[0]-3,LEVEL+4.6,g.p[2]],t:()=>`رافعة · عزم ${f1(s.tau)} ن·م`}]
+  };LABS.torque.reset({F:35,r:1})})();
+
+/* 5) الاحتكاك */
+(function(){const g=station('friction');
+  put(g,'box',0xbfefff,0,.04,-1.5,15,.06,2.2,{glow:.15});put(g,'box',0xc79a58,0,.04,1.5,15,.06,2.2);
+  for(let i=0;i<70;i++)put(g,'box',0x9c7440,-7+(i*3.77%14),.09,.65+(i*1.31%1.7),.16,.06,.16);
+  ruler(g,-7,14,0);pad(g,3,-1.5,2,2,0x57d977);
+  const sled=c=>{const n=grp(g,-7,0,0);put(n,'box',c,0,.55,0,1.1,.6,1);for(const z of[-.4,.4])put(n,'box',0x3a3f55,.1,.17,z,1.4,.12,.14);put(n,'sph',0xffffff,.1,1.05,0,.45);return n};
+  const ice=sled(0x2f8fff),sand=sled(0xe6603c);ice.p[2]=-1.5;sand.p[2]=1.5;solid('friction',-7,-7,-1.5,.8);solid('friction',-7,-7,1.5,.8);
+  let s;
+  LABS.friction={
+    title:'مقارنة الاحتكاك',lead:'تنطلق الزلاجتان بالسرعة نفسها: واحدة على الجليد وأخرى على الرمل. أوقفي زلاجة الجليد داخل المنطقة الخضراء (٩ إلى ١١ م).',
+    law:'مسافة التوقف = س² ÷ (٢ × معامل الاحتكاك × ج)',halfW:9,
+    controls:[{id:'v',label:'سرعة الانطلاق',min:1,max:7,step:.1,val:3,unit:'م/ث'}],
+    reset(v){s={...v,a:0,b:0,va:v.v,vb:v.v};ice.p[0]=sand.p[0]=-7},
+    step(dt){const k=(x,vv,mu)=>{const nv=Math.max(0,vv-mu*G9*dt);return[Math.min(14,x+(vv+nv)/2*dt),x>=14?0:nv]};[s.a,s.va]=k(s.a,s.va,.08);[s.b,s.vb]=k(s.b,s.vb,.5);ice.p[0]=-7+s.a;sand.p[0]=-7+s.b;return s.va<=0&&s.vb<=0},
+    measures(){return[['سرعة الجليد',f1(s.va)+' م/ث'],['سرعة الرمل',f1(s.vb)+' م/ث'],['مسافة الجليد',f1(s.a)+' م'],['مسافة الرمل',f1(s.b)+' م'],['معامل الاحتكاك','0.08 / 0.5']]},
+    result(){const ok=s.a>=9&&s.a<=11;return{ok,msg:`قطعت زلاجة الجليد ${f1(s.a)} م وزلاجة الرمل ${f1(s.b)} م. `+(ok?'توقف في الهدف.':s.a<9?'زيدي السرعة قليلاً.':'خففي السرعة.')}},
+    q:{q:'إذا تضاعفت سرعة الانطلاق على السطح نفسه، فكم تصبح مسافة التوقف؟',o:['الضعف','أربعة أضعاف','لا تتغير'],c:1,why:'المسافة تتناسب مع مربع السرعة، لأن الطاقة الحركية التي على الاحتكاك استهلاكها تتضاعف أربع مرات.'},
+    reward:{badge:'خطوة ثابتة',text:'صرتِ أسرع، وكرتك تجمّد الوحوش لحظات.'},
+    scope:[{p:()=>[g.p[0]+ice.p[0],LEVEL+2,g.p[2]-1.5],t:()=>'جليد · معامل 0.08'},{p:()=>[g.p[0]+sand.p[0],LEVEL+2,g.p[2]+1.5],t:()=>'رمل · معامل 0.5'}]
+  };LABS.friction.reset({v:3})})();
+
+/* ===== بطاقة القانون لكل تجربة: النص، الرموز، والتعويض بقيمك (الناتج يظهر بعد التنفيذ) ===== */
+const out=(done,v)=>done?v:'؟';
+Object.assign(LABS.force,{lawName:'قانون نيوتن الثاني',formula:['التسارع = محصلة القوى ÷ الكتلة','محصلة القوى = قوة الدفع − الاحتكاك'],
+  terms:'القوة بالنيوتن، والكتلة بالكيلوغرام، والتسارع بالمتر لكل ثانية تربيع. الاحتكاك هنا = ٠٫٣ × الكتلة × ٩٫٨',
+  sub(v,done){const fr=.3*v.m*G9;return v.F>fr?`التسارع = (${v.F} − ${f1(fr)}) ÷ ${v.m} = ${out(done,f1((v.F-fr)/v.m)+' م/ث²')}`:`قوة الدفع ${v.F} والاحتكاك حتى ${f1(fr)}، التسارع = ${out(done,'0')}`}});
+Object.assign(LABS.energy,{lawName:'قانون حفظ الطاقة',formula:['طاقة الوضع = الكتلة × الجاذبية × الارتفاع','الطاقة الحركية = ½ × الكتلة × السرعة²','السرعة أسفل المنحدر = √(٢ × الجاذبية × الارتفاع)'],
+  terms:'الجاذبية ٩٫٨، والارتفاع بالمتر، والسرعة بالمتر لكل ثانية، والطاقة بالجول',
+  sub(v,done){return`السرعة = √(2 × 9.8 × ${v.h}) = ${out(done,f1(Math.sqrt(2*G9*v.h))+' م/ث')}`}});
+Object.assign(LABS.momentum,{lawName:'قانون حفظ الزخم',formula:['الزخم = الكتلة × السرعة','الزخم الكلي قبل التصادم = الزخم الكلي بعده','تصادم مرن: سرعة الثانية = (٢ × ك١) ÷ (ك١ + ك٢) × السرعة','تصادم التصاقي: السرعة المشتركة = ك١ × السرعة ÷ (ك١ + ك٢)'],
+  terms:'ك١ كتلة عربتك، وك٢ كتلة العربة الساكنة وتساوي ٢ كغ',
+  sub(v,done){const r=out(done,f1((v.e?2:1)*v.m*v.v/(v.m+2))+' م/ث');return v.e?`سرعة الثانية = (2 × ${v.m}) ÷ (${v.m} + 2) × ${v.v} = ${r}`:`السرعة المشتركة = ${v.m} × ${v.v} ÷ (${v.m} + 2) = ${r}`}});
+Object.assign(LABS.torque,{lawName:'قانون العزم',formula:['العزم = القوة × طول الذراع'],
+  terms:'القوة بالنيوتن وتؤثر عمودياً على الذراع، وطول الذراع بالمتر، والعزم بالنيوتن·متر',
+  sub(v,done){return`العزم = ${v.F} × ${v.r} = ${out(done,f1(v.F*v.r)+' ن·م')}`}});
+Object.assign(LABS.friction,{lawName:'قانون الاحتكاك ومسافة التوقف',formula:['قوة الاحتكاك = معامل الاحتكاك × الكتلة × الجاذبية','مسافة التوقف = السرعة² ÷ (٢ × معامل الاحتكاك × الجاذبية)'],
+  terms:'معامل الجليد ٠٫٠٨، ومعامل الرمل ٠٫٥، والجاذبية ٩٫٨',
+  sub(v,done){const d=mu=>out(done,f1(v.v*v.v/(2*mu*G9))+' م');return`الجليد: ${v.v}² ÷ (2 × 0.08 × 9.8) = ${d(.08)}\nالرمل: ${v.v}² ÷ (2 × 0.5 × 9.8) = ${d(.5)}`}});
+
+/* ===== لوحة القانون فوق كل تجربة ===== */
+Object.assign(LABS.force,{sign:'التسارع = محصلة القوى ÷ الكتلة',signY:3.6});
+Object.assign(LABS.energy,{sign:'السرعة = √(٢ × الجاذبية × الارتفاع)',signY:6.4});
+Object.assign(LABS.momentum,{sign:'الزخم = الكتلة × السرعة',signY:3.6});
+Object.assign(LABS.torque,{sign:'العزم = القوة × طول الذراع',signY:5.7});
+Object.assign(LABS.friction,{sign:'مسافة التوقف = السرعة² ÷ (٢ × معامل الاحتكاك × الجاذبية)',signY:3.6});
+/* ===== اللعبة ===== */
+const $=id=>document.getElementById(id);
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const ORDER=['force','energy','friction','momentum','torque'];
+const SAVE_KEY='layan-island-v1';
+const fresh=()=>({crystals:[],shards:[],key:false,chest:false,cave:false,boss:false,gearBoss:false,temple:false,badges:[],tries:0,right:0,rew:[]});
+let P=fresh();
+const CFG={music:.7,sfx:.8,sens:1,reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,shadows:true,low:false};
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s){Object.assign(P,s.p);Object.assign(CFG,s.c)}}catch(e){}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({p:P,c:CFG}))}catch(e){}}
+function applyCfg(){SFX.mv=CFG.music;SFX.sv=CFG.sfx;SFX.vol();R.shadows=CFG.shadows;R.quality=CFG.low?.6:1;save()}
+
+const layan=makeLayan();
+const pl={x:0,y:LEVEL,z:28,vy:0,face:3.14159,ground:true,jumps:0,hp:3,inv:0,speed:0,shieldOn:0,shieldCd:0,pulseCd:0,kx:0,kz:0,scoping:false};
+const maxHp=()=>3+(P.crystals.includes('energy')?1:0)+(P.chest?1:0);
+const cam={yaw:0,pitch:.38,dist:8,eye:[0,8,38],target:[0,2,28],focus:[0,1,28],shake:0};
+let state='title',T=0,lab=null,labRun=null;
+const area=()=>pl.x>450?'temple':pl.x>150?'cave':'island';
+
+/* ---------- إشعارات وحوار ---------- */
+let toastTimer=0;
+function toast(msg,sec=3){const e=$('toast');e.textContent=msg;e.hidden=false;toastTimer=sec}
+function burst(x,y,z,color,n=14){for(let i=0;i<n;i++){const m=put(scene,'rock',color,x,y,z,.22,.22,.22,{glow:.7,shadow:false});parts.push({m,vx:(Math.random()-.5)*7,vy:Math.random()*6,vz:(Math.random()-.5)*7,t:.8})}}
+const parts=[];
+const drop=n=>{const i=scene.children.indexOf(n);if(i>=0)scene.children.splice(i,1)};
+
+/* ---------- أسرار ---------- */
+const SHARD_POS=[[10,40],[-17,34],[45,8],[-50,-21],[13,-18],[-7,-23]];
+const shards=SHARD_POS.map(([x,z],i)=>{for(let k=colliders.length-1;k>=0;k--)if(Math.hypot(colliders[k].x-x,colliders[k].z-z)<1.6)colliders.splice(k,1);
+  const n=grp(scene,x,heightAt(x,z)+1,z);put(n,'rock',0x5ff0ff,0,0,0,.5,.9,.5,{glow:.85});put(n,'ring',0xbffcff,0,0,0,1.1,1,1.1,{glow:1,shadow:false});return{n,x,z,i}});
+const CHEST={x:-47,z:31};
+for(let k=colliders.length-1;k>=0;k--)if(Math.hypot(colliders[k].x-CHEST.x,colliders[k].z-CHEST.z)<2.5)colliders.splice(k,1);
+const chest=grp(scene,CHEST.x,heightAt(CHEST.x,CHEST.z),CHEST.z);
+put(chest,'box',0x8a5530,0,.45,0,1.6,.9,1);const lid=grp(chest,0,.9,-.5);put(lid,'box',0xa86a3a,0,.18,.5,1.66,.36,1.06);put(lid,'box',0xf3c23c,0,.1,1.05,.3,.35,.1,{glow:.4});
+for(const x of[-.55,.55])put(chest,'box',0xf3c23c,x,.46,0,.14,.94,1.04);
+colliders.push({x:CHEST.x,z:CHEST.z,r:.9});
+
+/* ---------- الكهف ---------- */
+const CX=300;const cave=grp(scene,CX,0,0);cave.visible=false;
+(function(){const g=triGeo(),b=boxGeo(),rk=rockGeo(5);let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  bakeInto(g,b,[0,-.5,-31],[0,0,0],[12,1,74],hex(0x4a4556));bakeInto(g,b,[10,-.5,-36],[0,0,0],[8,1,8],hex(0x4a4556));
+  for(let z=5;z>-68;z-=2.4)for(const sx of[-1,1]){if(sx===1&&z<-31&&z>-41)continue;const h=3+r()*3;bakeInto(g,rk,[sx*(6.6+r()),h*.35,z],[r(),r()*6,r()],[3,h,3.4],hex(r()<.5?0x575066:0x464054))}
+  for(let x=7;x<16;x+=2.4)for(const z of[-31,-41])bakeInto(g,rk,[x,1.4,z],[r(),r()*6,0],[3,3.5,2.4],hex(0x575066));
+  for(let z=-31;z>-42;z-=2.4)bakeInto(g,rk,[15,1.4,z],[r(),r()*6,0],[2.6,3.6,3],hex(0x464054));
+  for(let x=-6;x<=6;x+=2.4){bakeInto(g,rk,[x,1.6,6],[r(),r()*6,0],[3,4,3],hex(0x464054));bakeInto(g,rk,[x,1.6,-69],[r(),r()*6,0],[3,4,3],hex(0x464054))}
+  cave.add(new Node3(R.mesh(g)))})();
+for(let z=-6;z>-66;z-=9)for(const x of[-5,5])put(cave,'rock',z%2?0x56e0ff:0xc07bff,x,.5,z,.4,1.1,.4,{glow:.9,shadow:false});
+const movers=[-10,-18,-27,-44,-53].map((z,i)=>{const m=grp(cave,0,0,z);
+  if(i%2){const roll=put(m,'cyl',0x8d6a4f,0,.55,0,1.1,4,1.1).rot(0,0,1.5708);return{m,z,w:2,d:.55,h:1.15,sp:1.5+i*.12,ph:i,roll}}
+  put(m,'box',0x9a8fb0,0,1.3,0,3.4,2.6,1.2);put(m,'box',0xff7a5c,0,1.3,.62,2.6,.3,.06,{glow:.8});return{m,z,w:1.7,d:.6,h:2.6,sp:1.25+i*.14,ph:i*1.7}});
+const keyObj=grp(cave,11,1.2,-36);put(keyObj,'ring',0xffd23f,0,.35,0,.6,2.5,.6,{glow:.8}).rot(1.57);put(keyObj,'box',0xffd23f,0,-.2,0,.12,.7,.12,{glow:.8});put(keyObj,'box',0xffd23f,.16,-.45,0,.25,.1,.1,{glow:.8});
+const portal=grp(cave,0,1.8,-63);put(portal,'ring',0x7dffb2,0,0,0,3.4,3,3.4,{glow:1}).rot(1.57);put(portal,'sph',0x7dffb2,0,0,0,2.8,2.8,.2,{alpha:.4,glow:1,shadow:false});
+let caveTime=0;
+/* مدخل الكهف */
+(function(){const q=ZONES.cave,g=grp(scene,q.x,LEVEL,q.z);
+  put(g,'rock',0x77727f,-3,1.6,-1,4,4.6,4);put(g,'rock2',0x6b6673,3,1.6,-1,4,4.6,4);put(g,'rock',0x827d8a,0,4,-1.4,7,2.6,4);put(g,'rock2',0x5d5866,0,1.6,-3,6,5,3);
+  put(g,'box',0x120f1c,0,1.4,-.9,2.6,2.9,.6,{glow:.7});g.gate=put(g,'box',0xff6f8e,0,1.4,-.4,2.6,2.9,.1,{alpha:.45,glow:1,shadow:false});scene.caveGate=g.gate;
+  colliders.push({x:q.x-3,z:q.z-1,r:2},{x:q.x+3,z:q.z-1,r:2},{x:q.x,z:q.z-2.2,r:2})})();
+function enterCave(){state='play';caveTime=45;pl.x=CX;pl.z=1;pl.y=0;pl.vy=0;pl.face=3.14159;cam.yaw=0;snapCam();SFX.tense=true;toast('اهربي قبل انتهاء الوقت! ابحثي عن مفتاح في التجويف الأيمن.',4)}
+function leaveCave(){const q=ZONES.cave;pl.x=q.x;pl.z=q.z+4;pl.y=LEVEL;cam.yaw=0;caveTime=0;SFX.tense=false;snapCam()}
+
+/* ---------- الأعداء ---------- */
+const enemies=[[-14,8],[15,2],[-16,-14],[14,-24],[40,3],[-40,8],[8,-30],[22,-22]].map(([x,z])=>{
+  const n=grp(scene,x,heightAt(x,z),z),body=grp(n);
+  put(body,'sph',0x57317a,0,.7,0,1.4,1.2,1.4);for(const s of[-1,1]){put(body,'sph',0xfff3a0,s*.27,.88,.6,.28,.2,.14,{glow:1});put(body,'cone',0x2d1745,s*.4,1.4,0,.3,.6,.3).rot(0,0,-s*.5)}
+  return{n,body,hx:x,hz:z,x,z,dead:0,stun:0,ph:Math.random()*6,hp:3}});
+function killEnemy(e){e.dead=30;e.n.visible=false;const y=heightAt(e.x,e.z)+.8;burst(e.x,y,e.z,0xb77bff,24);burst(e.x,y,e.z,0xfff1a8,12);burst(e.x,y,e.z,0xff6f61,8);cam.shake=Math.max(cam.shake,.2);SFX.hit()}
+
+/* ---------- العملاق ---------- */
+const BZ=-50;const golem=grp(scene,0,LEVEL,BZ),gbody=grp(golem);
+const gleg=[-1.2,1.2].map(x=>put(gbody,'rock',0x5b5168,x,.9,0,1.6,2.2,1.6));
+const gtorso=grp(gbody,0,3.2,0);put(gtorso,'rock2',0x6d627c,0,0,0,4.2,3.6,3);
+const core=put(gtorso,'sph',0xff4d6d,0,0,1.25,1,1,.7,{glow:.9});
+const coreShell=put(gtorso,'rock',0x51485e,0,0,1.55,1.7,1.7,.8);
+put(gtorso,'rock',0x7a6e8a,0,2.3,.2,1.9,1.7,1.7);for(const s of[-1,1])put(gtorso,'sph',0xffb13d,s*.35,2.4,1,.28,.18,.15,{glow:1});
+const garm=[-2.6,2.6].map(x=>{const a=grp(gtorso,x,.8,0);put(a,'rock',0x5b5168,0,-1.2,0,1.2,2.6,1.2);put(a,'rock2',0x6d627c,0,-2.6,0,1.7,1.5,1.7);return a});
+const BR=14;const barrier=grp(scene,0,LEVEL,ZONES.boss.z);for(let i=0;i<56;i++){const a=i/56*6.2832;put(barrier,'cyl6',0xff5470,Math.sin(a)*BR,1.3,Math.cos(a)*BR,.16,2.8,.16,{glow:.8,alpha:.7,shadow:false})}
+const CAT={x:0,z:-39};const cata=grp(scene,CAT.x,LEVEL,CAT.z);
+put(cata,'box',0x7a5233,0,.35,0,1.8,.5,2);for(const x of[-.95,.95])for(const z of[-.7,.7])put(cata,'cyl',0x463022,x,.4,z,.8,.25,.8).rot(0,0,1.57);
+const catArm=grp(cata,0,.8,.5);put(catArm,'box',0xa06c42,0,0,-.9,.25,.25,2.2);const loaded=put(catArm,'rock',0xb9b3a8,0,.4,-1.9,.8);
+colliders.push({x:CAT.x,z:CAT.z,r:1.2},{x:0,z:BZ,r:2.6,boss:true});
+const wave=put(scene,'ring',0xff8a5c,0,LEVEL+.3,BZ,1,3,1,{glow:1,shadow:false});wave.visible=false;
+const flying=put(scene,'rock',0xc9c2b4,0,0,0,1);flying.visible=false;
+const mark=put(scene,'ring',0xff3b3b,0,0,0,3,.6,3,{glow:1,shadow:false});mark.visible=false;
+const meteor=put(scene,'rock2',0x8a6a7a,0,0,0,1.3);meteor.visible=false;
+const boss={hp:3,phase:'idle',t:0,r:0,shot:0,active:false,hitWave:false};
+function bossReset(){boss.hp=3;boss.phase='idle';boss.t=0;boss.shot=0;wave.visible=mark.visible=meteor.visible=flying.visible=false;loaded.visible=true}
+function updateBoss(dt){
+  const open=P.crystals.length>=5&&P.cave;barrier.visible=!open&&!P.boss;
+  golem.visible=!P.boss;cata.visible=true;
+  if(P.boss)return;
+  const d=Math.hypot(pl.x,pl.z-BZ),was=boss.active;boss.active=open&&d<14&&state==='play';
+  if(boss.active&&!was){toast('العملاق! اقفزي فوق موجة الصدمة، ثم أطلقي الصخرة من المنجنيق حين تنكشف نواته.',5);boss.phase='idle';boss.t=0}
+  $('bossbar').hidden=!boss.active;if(boss.active){$('bossname').textContent='العملاق المختل';$('bossfill').style.width=boss.hp/3*100+'%'}
+  const t=boss.t+=dt;let lift=0,crouch=0,exposed=false;
+  if(boss.active){
+    golem.r[1]=Math.atan2(pl.x,pl.z-BZ)*.5;
+    if(boss.phase==='idle'&&t>(boss.hp<2?1.4:2.2)){boss.phase='wind';boss.t=0}
+    else if(boss.phase==='wind'){lift=Math.min(1,t/1);if(t>1.1){boss.phase='slam';boss.t=0;boss.r=2;boss.hitWave=false;SFX.boom();cam.shake=.5}}
+    else if(boss.phase==='slam'){boss.r+=dt*(boss.hp<3?11:9);wave.visible=true;wave.p=[0,LEVEL+.3,BZ];wave.s=[boss.r*2,3,boss.r*2];crouch=1;
+      if(!boss.hitWave&&Math.abs(d-boss.r)<.6&&pl.y<LEVEL+.7){boss.hitWave=true;damage(0,BZ)}
+      if(boss.r>13){wave.visible=false;boss.phase='open';boss.t=0}}
+    else if(boss.phase==='open'){crouch=1;exposed=true;if(t>3){boss.phase=boss.hp<3?'throw':'idle';boss.t=0;if(boss.phase==='throw'){boss.tx=pl.x;boss.tz=pl.z}}}
+    else if(boss.phase==='throw'){const k=t/1.3;mark.visible=meteor.visible=true;mark.p=[boss.tx,LEVEL+.15,boss.tz];
+      meteor.p=[boss.tx*k,LEVEL+6*(1-k)+Math.sin(k*3.14)*5,BZ+(boss.tz-BZ)*k];
+      if(k>=1){mark.visible=meteor.visible=false;burst(boss.tx,LEVEL+.4,boss.tz,0x8a6a7a);SFX.hit();if(Math.hypot(pl.x-boss.tx,pl.z-boss.tz)<1.8)damage(boss.tx,boss.tz);boss.phase='idle';boss.t=0}}
+    else if(boss.phase==='stagger'){crouch=1;golem.r[2]=Math.sin(t*30)*.08*(1-t);if(t>1.2){golem.r[2]=0;boss.phase='idle';boss.t=0}}
+  }else{wave.visible=mark.visible=meteor.visible=false}
+  boss.exposed=exposed;
+  garm.forEach((a,i)=>a.r=[0,0,(i?1:-1)*(.15+lift*2.6)]);gtorso.p[1]+=(3.2-crouch*.9-gtorso.p[1])*Math.min(1,dt*8);gtorso.p[1]+=Math.sin(T*2)*.004;
+  coreShell.visible=!exposed;core.glow=exposed?1:.5;core.s=exposed?[1.4+Math.sin(T*12)*.2,1.4,1]:[1,1,.7];
+  if(boss.shot>0){boss.shot+=dt;const k=(boss.shot-.001)/.85,tz=BZ+1.6;flying.visible=true;
+    flying.p=[0,LEVEL+1.5+1*k+Math.sin(k*3.14)*4,CAT.z+(tz-CAT.z)*k];flying.r[0]+=dt*8;catArm.r[0]=Math.min(1.1,boss.shot*7);loaded.visible=false;
+    if(k>=1){boss.shot=0;flying.visible=false;
+      if(boss.exposed){boss.hp--;boss.phase='stagger';boss.t=0;burst(0,LEVEL+2.5,tz,0xff4d6d,30);SFX.boom();SFX.coin();cam.shake=.4;if(boss.hp<=0)winBoss();else toast(`إصابة! بقي ${AR(boss.hp)}`,2)}
+      else{burst(0,LEVEL+3,tz,0x999999,8);SFX.bad();toast('ارتدّت الصخرة: النواة مغطاة. أطلقي لحظة انكشافها.',2.5)}
+      boss.reload=1.2}}
+  if(boss.reload>0){boss.reload-=dt;catArm.r[0]=Math.max(0,boss.reload);if(boss.reload<=0){loaded.visible=true;catArm.r[0]=0}}
+}
+function fireRock(){if(boss.shot>0||boss.reload>0)return;boss.shot=.001;SFX.jump()}
+function winBoss(){P.boss=true;addBadge('حافظة التوازن');wave.visible=mark.visible=meteor.visible=false;$('bossbar').hidden=true;heart.tint(0x8affd0);heart.glow=.9;save();SFX.win();setTimeout(()=>{if(state==='play'&&area()==='island')endScreen()},1800)}
+
+/* ---------- حارس التروس (اختياري) ---------- */
+const GH={x:-24,z:-34},PED={x:-24,z:-26.5};
+const ped=grp(scene,PED.x,LEVEL,PED.z);put(ped,'cyl6',0xd6a23c,0,.2,0,1.6,.4,1.6);put(ped,'gear',0xffd98a,0,.9,0,1,1,1,{glow:.5});
+const guard=grp(scene,GH.x,LEVEL,GH.z+1.5);guard.visible=false;
+const gcog=put(guard,'gear',0xb8862f,0,2.4,0,3,3,4);put(guard,'sph',0xff5a3c,0,2.4,.7,.8,.8,.5,{glow:1});put(guard,'cyl6',0x6a5a3a,0,.8,0,1.2,1.6,1.2);
+const sweep=grp(guard,0,.55,0);put(sweep,'box',0xd8dde0,0,0,3.6,.35,.35,6);put(sweep,'gear',0xff7a3c,0,0,6.6,1.2,1.2,1.5);
+const levers=[[-6.5,0],[6.5,0],[0,7]].map(([x,z])=>{const n=grp(scene,GH.x+x,LEVEL,GH.z+1.5+z);put(n,'box',0x5a6a66,0,.25,0,.9,.5,.9);const h=grp(n,0,.4,0);put(h,'cyl6',0xdddddd,0,.6,0,.18,1.2,.18);const k=put(h,'sph',0xff6f4a,0,1.2,0,.4,.4,.4,{glow:.6});h.r[2]=.7;n.visible=false;return{n,h,k,on:false,x:GH.x+x,z:GH.z+1.5+z}});
+const gear={active:false,a:0};
+function startGear(){gear.active=true;gear.a=2.5;levers.forEach(l=>{l.on=false;l.n.visible=true;l.h.r[2]=.7;l.k.tint(0xff6f4a)});guard.visible=true;stationRoot.torque.visible=false;SFX.tense=true;toast('اسحبي الروافع الثلاث واقفزي فوق الذراع الدوّارة.',4)}
+function stopGear(){gear.active=false;guard.visible=false;levers.forEach(l=>l.n.visible=false);stationRoot.torque.visible=true;SFX.tense=false;$('bossbar').hidden=true}
+function pullLever(l){l.on=true;l.h.r[2]=-.7;l.k.tint(0x57d977);SFX.coin();const left=levers.filter(v=>!v.on).length;if(!left){P.gearBoss=true;addBadge('سيدة التروس');burst(GH.x,LEVEL+2.4,GH.z+1.5,0xffc34d,30);stopGear();SFX.win();toast('توقف حارس التروس! حصلتِ على شارة سيدة التروس.',4);save()}}
+function updateGear(dt){
+  ped.visible=P.crystals.includes('torque')&&!P.gearBoss;
+  if(!gear.active)return;
+  if(Math.hypot(pl.x-GH.x,pl.z-GH.z)>16){stopGear();return}
+  const left=levers.filter(v=>!v.on).length,prev=gear.a;gear.a=(gear.a+dt*(1.1+(3-left)*.3))%6.2832;sweep.r[1]=gear.a;gcog.r[2]+=dt*2;
+  $('bossbar').hidden=false;$('bossname').textContent='حارس التروس';$('bossfill').style.width=left/3*100+'%';
+  const dx=pl.x-GH.x,dz=pl.z-GH.z-1.5,d=Math.hypot(dx,dz);let diff=Math.atan2(dx,dz)-gear.a;diff=Math.atan2(Math.sin(diff),Math.cos(diff));
+  if(d>1&&d<7.2&&Math.abs(diff)*d<.6&&pl.y<LEVEL+.75)damage(GH.x,GH.z+1.5);
+}
+
+/* ---------- الضرر والقدرات ---------- */
+function damage(fx,fz){
+  if(pl.inv>0)return;
+  if(pl.shieldOn>0){pl.shieldOn=0;pl.inv=1;SFX.bell();toast('صدّ الدرع الاصطدام',1.5);return}
+  pl.hp--;pl.inv=1.4;SFX.hurt();cam.shake=.35;const dx=pl.x-fx,dz=pl.z-fz,l=Math.hypot(dx,dz)||1;pl.kx=dx/l*9;pl.kz=dz/l*9;pl.vy=5;pl.ground=false;
+  $('hurt').classList.remove('on');void $('hurt').offsetWidth;$('hurt').classList.add('on');
+  if(pl.hp<=0)respawn();
+}
+function respawn(){pl.hp=maxHp();pl.kx=pl.kz=pl.vy=0;
+  if(area()==='cave'){enterCave();toast('حاولي من جديد',2);return}
+  if(area()==='temple'){templeFail('انتهت قلوبك. عدتِ إلى آخر بوابة فتحتها.');return}
+  if(boss.active){bossReset();pl.x=0;pl.z=-34}else{stopGear();pl.x=0;pl.z=28}pl.y=LEVEL;snapCam();toast('استعدتِ قواك. حاولي من جديد.',3)}
+const hasShield=()=>P.crystals.includes('force');
+function useShield(){if(!hasShield()){toast('الدرع يُفتح بعد تجربة القوة');return}if(pl.shieldCd>0)return;pl.shieldOn=5;pl.shieldCd=P.chest?8:12;SFX.scan()}
+const ring=put(scene,'ring',0x9ffcff,0,0,0,1,1,1,{glow:1,alpha:.8,shadow:false});ring.visible=false;let ringT=0;
+function usePulse(){if(pl.pulseCd>0)return;pl.pulseCd=1.5;ringT=.35;SFX.pulse();const rad=P.crystals.includes('momentum')?5:3.4;pl.pulseR=rad;
+  for(const e of enemies){if(e.dead)continue;const dx=e.x-pl.x,dz=e.z-pl.z,d=Math.hypot(dx,dz);if(d<rad&&area()==='island'){e.hp--;e.stun=1.2;e.x+=dx/(d||1)*2.4;e.z+=dz/(d||1)*2.4;if(e.hp<=0)killEnemy(e);else SFX.hit()}}}
+function jump(){const max=P.shards.length>=4?2:1;if(pl.ground){pl.vy=8.2*(has('jump')?1.12:1);pl.ground=false;pl.jumps=1;SFX.jump()}else if(pl.jumps<max){pl.vy=8;pl.jumps=2;SFX.jump();burst(pl.x,pl.y,pl.z,0x5ff0ff,6)}}
+function toggleScope(){pl.scoping=!pl.scoping;SFX.scan();$('scopeFx').hidden=!pl.scoping}
+function addBadge(b){if(!P.badges.includes(b))P.badges.push(b)}
+
+/* ---------- التفاعل ---------- */
+function interactions(){
+  const L=[];
+  if(area()==='temple')return L;
+  if(area()==='island'&&P.boss)L.push({x:PORTAL.x,z:PORTAL.z,r:2.8,label:'ادخلي قلعة اللهب',run:enterTemple,pri:true});
+  if(area()==='cave'){if(!P.key)L.push({x:CX+11,z:-36,r:2.2,label:'خذي المفتاح',run(){P.key=true;keyObj.visible=false;SFX.coin();save();toast('وجدتِ المفتاح الذهبي! هناك صندوق مخبأ في أقصى شمال الغرب من المخيم.',4)}});return L}
+  for(const k of ORDER){const q=ZONES[k];if(gear.active&&k==='torque')continue;L.push({x:q.x,z:q.z+3.5,r:4.2,label:(P.crystals.includes(k)?'أعيدي: ':'ابدئي: ')+LABS[k].title,run:()=>openLab(k)})}
+  const c=ZONES.cave;L.push({x:c.x,z:c.z+1,r:3.2,label:P.crystals.length>=3?'ادخلي كهف الصدى':'الكهف مغلق (٣ بلورات)',run(){if(P.crystals.length>=3)enterCave();else{SFX.bad();toast('يحتاج الكهف إلى ٣ بلورات توازن.')}}});
+  if(!P.chest)L.push({x:CHEST.x,z:CHEST.z,r:2.5,label:P.key?'افتحي الصندوق':'صندوق مقفل',run(){if(!P.key){SFX.bad();toast('تحتاجين إلى مفتاح. قيل إنه في الكهف.');return}P.chest=true;addBadge('مستكشفة الأسرار');pl.hp=maxHp();SFX.win();burst(CHEST.x,pl.y+1.5,CHEST.z,0xffd23f,30);save();toast('كنز المستكشفة: قلب إضافي ودرع أسرع شحناً.',4)}});
+  if(!P.boss&&P.crystals.length>=5&&P.cave)L.push({x:CAT.x,z:CAT.z,r:2.8,label:'أطلقي الصخرة',run:fireRock,quiet:true});
+  if(ped.visible&&!gear.active)L.push({x:PED.x,z:PED.z,r:1.8,label:'تحدّي حارس التروس (اختياري)',run:startGear,pri:true});
+  if(gear.active)for(const l of levers)if(!l.on)L.push({x:l.x,z:l.z,r:2,label:'اسحبي الرافعة',run:()=>pullLever(l),pri:true});
+  return L;
+}
+let near=null;
+function interact(){if(near)near.run()}
+
+/* ---------- الهدف ---------- */
+function objective(){
+  if(area()==='temple')return tm.cp<6?{t:`قلعة اللهب · البوابة ${AR(tm.cp+1)} من ٦`,x:TX,z:GATE_Z[tm.cp]}:{t:'اقفزي إلى بوابة النجاة!',x:TX,z:T_END};
+  if(area()==='island'&&P.boss&&!P.temple)return{t:'مرحلة جديدة: ادخلي قلعة اللهب',x:PORTAL.x,z:PORTAL.z};
+  if(area()==='cave')return{t:`اهربي من الكهف · ${AR(Math.ceil(caveTime))} ث`,x:CX,z:-63};
+  if(P.boss)return{t:'عاد التوازن! استكشفي الأسرار المتبقية',x:null};
+  const c=P.crystals.length;
+  if(c>=3&&!P.cave)return{t:'اعبري كهف الصدى',x:ZONES.cave.x,z:ZONES.cave.z+2};
+  if(c<5){let best=null,bd=1e9;for(const k of ORDER){if(P.crystals.includes(k))continue;const q=ZONES[k],d=Math.hypot(pl.x-q.x,pl.z-q.z);if(d<bd){bd=d;best=k}}
+    return{t:`اجمعي بلورات التوازن (${AR(c)}/٥) · ${ZONES[best].name}`,x:ZONES[best].x,z:ZONES[best].z+3}}
+  return{t:'واجهي العملاق في عرينه',x:CAT.x,z:CAT.z};
+}
+
+/* ===== أسلحة ليان: عصا التوازن وكرات الطاقة، وكل تجربة تقويها ===== */
+const won=k=>P.crystals.includes(k);
+const staff=grp(layan.arms[1],0,-.62,0);
+put(staff,'cyl6',0x7a5233,0,0,.6,.1,1.3,.1).rot(1.5708);
+const staffGem=put(staff,'rock',0x5ff0ff,0,0,1.35,.36,.36,.5,{glow:.85});
+staff.visible=false;
+const arc=put(scene,'ring',0xfff1a8,0,0,0,1,1,1,{glow:1,alpha:.75,shadow:false});arc.visible=false;
+const shots=[];let swingT=0,swingCd=0,throwCd=0;
+/* تصويب تلقائي نحو أقرب وحش */
+function aim(range){if(area()!=='island')return null;let best=null,bd=range;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-pl.x,e.z-pl.z);if(d<bd){bd=d;best=e}}
+  if(best)pl.face=Math.atan2(best.x-pl.x,best.z-pl.z);return best}
+function hitEnemy(e,dmg,fx,fz,push){const dx=e.x-fx,dz=e.z-fz,d=Math.hypot(dx,dz)||1;e.hp-=dmg;e.stun=Math.max(e.stun,.6);e.x+=dx/d*push;e.z+=dz/d*push;
+  burst(e.x,heightAt(e.x,e.z)+.9,e.z,0xfff1a8,8);cam.shake=Math.max(cam.shake,.1);if(e.hp<=0)killEnemy(e);else SFX.hit()}
+function useSword(){if(swingCd>0)return;swingCd=.45;swingT=.28;aim(4);SFX.pulse();
+  if(area()!=='island')return;const spin=won('torque'),reach=spin?3.4:2.7;
+  for(const e of enemies){if(e.dead)continue;const dx=e.x-pl.x,dz=e.z-pl.z,d=Math.hypot(dx,dz),a=Math.atan2(dx,dz)-pl.face;
+    if(d<reach&&(spin||Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<1.3))hitEnemy(e,won('force')?2:1,pl.x,pl.z,1.8)}
+  if(boss.active&&Math.hypot(pl.x,pl.z-BZ)<5.5)toast('العصا لا تخترق صخر العملاق. استعملي المنجنيق!',2.5)}
+function useThrow(){if(throwCd>0)return;throwCd=.6;aim(16);SFX.jump();
+  const n=put(scene,'sph',won('friction')?0xbdefff:0xffb13d,pl.x,pl.y+1.2,pl.z,won('energy')?.65:.45,undefined,undefined,{glow:.9,shadow:false});
+  shots.push({n,vx:Math.sin(pl.face)*18,vz:Math.cos(pl.face)*18,t:1,hit:new Set()})}
+function updateWeapons(dt){
+  swingCd=Math.max(0,swingCd-dt);throwCd=Math.max(0,throwCd-dt);swingT=Math.max(0,swingT-dt);
+  staff.visible=swingT>0;arc.visible=swingT>0;
+  if(swingT>0){const k=1-swingT/.28;layan.arms[1].r=[-1.5,0,0];layan.torso.r[1]=won('torque')?k*6.2832:1.1-k*2.2;
+    const s=(won('torque')?6.8:4.6)*(.4+k*.6);arc.p=[pl.x,pl.y+1,pl.z];arc.s=[s,1.5,s]}else layan.torso.r[1]=0;
+  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t-=dt;s.n.p[0]+=s.vx*dt;s.n.p[2]+=s.vz*dt;const x=s.n.p[0],z=s.n.p[2];let gone=s.t<=0;
+    if(area()==='island'){s.n.p[1]=Math.max(s.n.p[1],heightAt(x,z)+.7);
+      for(const e of enemies){if(e.dead||s.hit.has(e)||Math.hypot(e.x-x,e.z-z)>1.1)continue;s.hit.add(e);if(won('friction'))e.stun=2.2;
+        hitEnemy(e,won('energy')?2:1,x-s.vx,z-s.vz,.9);if(!won('momentum')){gone=true;break}}
+      if(!P.boss&&Math.hypot(x,z-BZ)<2.8){gone=true;burst(x,s.n.p[1],z,0x999999,6);if(boss.active)toast('كرتك خفيفة على العملاق. استعملي المنجنيق!',2.5)}}
+    if(gone){drop(s.n);shots.splice(i,1)}}
+}
+/* ===== المرحلة الثانية: قلعة اللهب (القوانين الستة المتبقية) ===== */
+const TX=600,GATE_Z=[-15,-31,-47,-63,-79,-95],T_END=-108,indoor=()=>area()!=='island';
+const PORTAL={x:0,z:-41.8};
+const num=n=>AR((Math.round(n*10)/10).toString().replace('.','٫'));
+const pick=a=>a[Math.random()*a.length|0];
+const GATES=[
+ {name:'قانون السرعة',law:'السرعة = المسافة ÷ الزمن',color:0x5ff0ff,make(){const t=pick([3,4,5]),v=pick([4,6,8,9]);return{q:`قطعت ليان جسراً طوله ${num(v*t)} متراً في ${num(t)} ثوانٍ. ما سرعتها؟`,a:v,w:[v*t,v*t-t],u:'م/ث',how:`${num(v*t)} ÷ ${num(t)} = ${num(v)}`}}},
+ {name:'قانون الوزن',law:'الوزن = الكتلة × الجاذبية (٩٫٨)',color:0xffd24c,make(){const m=pick([5,10,20,30]),a=m*9.8;return{q:`حجر القلعة كتلته ${num(m)} كغ. ما وزنه؟`,a,w:[m,Math.round(m/9.8*10)/10],u:'نيوتن',how:`${num(m)} × ٩٫٨ = ${num(a)}`}}},
+ {name:'قانون الشغل',law:'الشغل = القوة × المسافة (حين تكونان بالاتجاه نفسه)',color:0xff8a4c,make(){const f=pick([20,30,40]),d=pick([3,4,5]);return{q:`دفعتِ باباً حجرياً بقوة ${num(f)} نيوتن مسافة ${num(d)} أمتار في اتجاه الدفع. كم الشغل؟`,a:f*d,w:[f+d,Math.round(f/d*10)/10],u:'جول',how:`${num(f)} × ${num(d)} = ${num(f*d)}`}}},
+ {name:'قانون الضغط',law:'الضغط = القوة العمودية ÷ المساحة',color:0xc79bff,make(){const A=pick([2,4,5]),p=pick([50,100,150]);return{q:`لوح ضغط مساحته ${num(A)} م² تؤثر عليه قوة ${num(p*A)} نيوتن. ما الضغط؟`,a:p,w:[p*A*A,p*A+A],u:'باسكال',how:`${num(p*A)} ÷ ${num(A)} = ${num(p)}`}}},
+ {name:'قانون الكثافة',law:'الكثافة = الكتلة ÷ الحجم',color:0x7ee29a,make(){const V=pick([2,4,5]),r=pick([200,400,600]);return{q:`طوف صخري كتلته ${num(r*V)} كغ وحجمه ${num(V)} م³. ما كثافته؟`,a:r,w:[r*V*V,r*V-V],u:'كغ/م³',how:`${num(r*V)} ÷ ${num(V)} = ${num(r)}`}}},
+ {name:'قانون أوم',law:'فرق الجهد = شدة التيار × المقاومة',color:0xff5470,make(){const I=pick([2,3,4]),r=pick([5,6,10]);return{q:`البوابة الأخيرة كهربائية: التيار ${num(I)} أمبير والمقاومة ${num(r)} أوم. كم فرق الجهد؟`,a:I*r,w:[I+r,Math.round(r/I*10)/10],u:'فولت',how:`${num(I)} × ${num(r)} = ${num(I*r)}`}}}
+];
+const temple=grp(scene,TX,0,0);temple.visible=false;
+(function(){const g=triGeo(),b=boxGeo(),rk=rockGeo(9);let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  bakeInto(g,b,[0,-.5,-52],[0,0,0],[11,1,128],hex(0x6a5560));
+  for(let z=8;z>-116;z-=4){bakeInto(g,b,[0,.02,z],[0,0,0],[10,.04,.25],hex(0x3f313b));
+    for(const x of[-6,6]){bakeInto(g,b,[x,.2,z],[0,0,0],[1,1.4,2.4],hex(0x4b3a46));if(z%8===0)bakeInto(g,rk,[x*(2+r()),0,z+r()*3],[r(),r()*6,0],[3,4+r()*5,3],hex(0x3d2f3d))}}
+  temple.add(new Node3(R.mesh(g)))})();
+put(temple,'box',0xff5a1f,0,-1.6,-52,90,.4,170,{glow:.85,shadow:false});
+for(let z=0;z>-112;z-=8)for(const x of[-6,6])put(temple,'cone',0xffb13d,x,1.5,z,.6,1.2,.6,{glow:1,shadow:false});
+const gates=GATE_Z.map((z,i)=>{const n=grp(temple,0,0,z);for(const x of[-5.4,5.4])put(n,'box',0x8d7686,x,2,0,1,4,1.4);put(n,'box',0x8d7686,0,4.3,0,11.8,.7,1.4);
+  const door=put(n,'box',GATES[i].color,0,1.8,0,10,3.6,.2,{alpha:.3,glow:1,shadow:false});return{n,door,z,open:false}});
+/* كرات نار تتحرك بين البوابات */
+const fires=GATE_Z.map((z,i)=>{const n=put(temple,'rock',0xff7a1f,0,.55,z+7.5,1.1,1.1,1.1,{glow:.9});return{n,z:z+7.5,sp:1.3+i*.22,ph:i*1.9}});
+const wall=grp(temple,0,0,14);put(wall,'box',0xff3d12,0,.9,.6,10,1.8,1.2,{glow:.9,shadow:false});
+for(let i=0;i<9;i++)put(wall,'rock',0xffa229,-4.4+i*1.1,1.6,0,1.4,1.2+(i%3)*.5,1.2,{glow:1,shadow:false});
+const tExit=grp(temple,0,1.8,T_END);put(tExit,'ring',0x7dffb2,0,0,0,3.4,3,3.4,{glow:1}).rot(1.57);put(tExit,'sph',0x7dffb2,0,0,0,2.8,2.8,.2,{alpha:.4,glow:1,shadow:false});
+/* بوابة المعبد على الجزيرة */
+const door=grp(scene,PORTAL.x,LEVEL,PORTAL.z);door.visible=false;
+const doorRing=put(door,'ring',0xff8a2a,0,1.7,0,3,3,3,{glow:1,shadow:false});doorRing.rot(1.57);put(door,'sph',0xff5a1f,0,1.7,0,2.4,2.4,.2,{alpha:.55,glow:1,shadow:false});
+
+const tm={cp:0,wallZ:14,quiz:null,left:0,start:0,grace:0};
+function templeReset(cp){tm.cp=cp;tm.quiz=null;const z=cp?GATE_Z[cp-1]-2:2;gates.forEach((g,i)=>{g.open=i<cp;g.door.visible=!g.open});
+  pl.x=TX;pl.z=z;pl.y=0;pl.vy=0;pl.kx=pl.kz=0;pl.face=3.14159;pl.hp=maxHp()+1;pl.inv=1.5;tm.wallZ=z+13;tm.grace=2;snapCam()}
+function enterTemple(){boss.active=false;hideModal();backTo=null;state='play';stopGear();cam.yaw=0;templeReset(0);SFX.tense=true;showHud(false);$('toast').hidden=true;toastTimer=0;
+  /* جولة تعريفية: نعرض المرحلة كلها قبل أن تبدأ */
+  state='fly';tm.fly=0;$('intro').hidden=false;flyCam()}
+const FLY=6;
+function flyCam(){const k=Math.min(1,(tm.fly||0)/FLY),e=k*k*(3-2*k),z=CFG.reduce?-48:T_END+4+(pl.z-T_END-4)*e;
+  const high=CFG.reduce?[TX,62,46]:[TX,17,z+15],look=CFG.reduce?[TX,0,-52]:[TX,1,z-9];cam.eye=high;cam.target=look;cam.focus=[TX,0,z-6];
+  $('caption').textContent=k<.33?'في آخر القلعة بوابة النجاة…':k<.66?'ست بوابات، لكل واحدة قانون.':'احذري كرات النار والحمم خلفك!'}
+function endFly(){if(state!=='fly')return;$('intro').hidden=true;state='play';tm.start=T;tm.grace=3;showHud(true);snapCam();toast('انطلقي نحو البوابة الأولى!',2.5)}
+function leaveTemple(){tm.quiz=null;SFX.tense=false;pl.x=0;pl.z=-37;pl.y=LEVEL;pl.vy=0;pl.hp=maxHp();cam.yaw=0;snapCam()}
+function templeFail(msg){templeReset(tm.cp);SFX.bad();toast(msg,3.5)}
+
+function askGate(i){
+  const G=GATES[i],q=G.make(),opts=[q.a,...q.w].sort(()=>Math.random()-.5);tm.quiz={i,q};tm.left=30;state='quiz';pl.speed=0;for(const k in keys)keys[k]=false;SFX.scan();
+  showModal(`<h2>البوابة ${AR(i+1)} من ٦</h2><div class="law">${G.name}: ${G.law}</div><p class="qq">${q.q}</p>
+   <div class="timer"><span id="tbar"></span></div><p class="help" id="tleft"></p>
+   ${opts.map(v=>`<button class="opt" data-v="${v}">${num(v)} ${q.u}</button>`).join('')}<p id="why" aria-live="polite"></p><button class="ghost" id="tQuit">الخروج من القلعة</button>`);
+  $('tQuit').onclick=()=>{hideModal();state='play';leaveTemple()};
+  $('modal').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answerGate(+b.dataset.v));
+}
+function answerGate(v){
+  if(!tm.quiz)return;const{i,q}=tm.quiz;tm.quiz=null;P.tries++;const ok=v===q.a;
+  if(ok){P.right++;hideModal();state='play';const g=gates[i];g.open=true;g.door.visible=false;tm.cp=i+1;tm.wallZ=Math.max(tm.wallZ,pl.z+13);tm.grace=1.5;
+    burst(TX,2,g.z,GATES[i].color,30);cam.shake=.3;SFX.win();toast(`انفتحت البوابة! ${q.how} ${q.u}`,3)}
+  else{pl.hp--;SFX.hurt();
+    if(pl.hp<=0){hideModal();state='play';templeFail('انتهت قلوبك. عدتِ إلى آخر بوابة فتحتها.');return}
+    /* نعرض الحل ثم سؤالاً بأرقام جديدة */
+    const m=$('modal');m.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(+b.dataset.v===q.a)b.classList.add('yes');else if(+b.dataset.v===v)b.classList.add('no')});
+    $('why').textContent=`${v===null?'انتهى الوقت.':'ليست هذه.'} الحل: ${q.how} ${q.u}. خسرتِ قلباً.`;
+    const n=document.createElement('button');n.className='primary';n.textContent='سؤال جديد';n.onclick=()=>askGate(i);m.firstElementChild.insertBefore(n,$('tQuit'));n.focus({preventScroll:true})}
+}
+function tickQuiz(dt){if(!tm.quiz)return;tm.left-=dt;const b=$('tbar');if(b){b.style.width=Math.max(0,tm.left/30*100)+'%';$('tleft').textContent=`${AR(Math.max(0,Math.ceil(tm.left)))} ثانية`}if(tm.left<=0)answerGate(null)}
+function winTemple(){const first=!P.temple;P.temple=true;addBadge('سيدة القوانين');const secs=Math.round(T-tm.start);leaveTemple();save();SFX.win();confetti(pl.x,pl.y+2,pl.z);setTimeout(()=>confetti(pl.x,pl.y+2.5,pl.z),500);cam.shake=.3;state='modal';
+  showModal(`<div class="cup" aria-hidden="true"><svg viewBox="0 0 120 130" width="150" height="162"><defs><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#d9981a"/></linearGradient></defs><path d="M30 12h60v32c0 22-14 38-30 38S30 66 30 44z" fill="url(#gd)" stroke="#9a6a10" stroke-width="3"/><path d="M30 20H12c0 22 8 34 22 38M90 20h18c0 22-8 34-22 38" fill="none" stroke="#e9ac26" stroke-width="7" stroke-linecap="round"/><rect x="54" y="80" width="12" height="22" fill="url(#gd)" stroke="#9a6a10" stroke-width="3"/><rect x="36" y="102" width="48" height="14" rx="4" fill="url(#gd)" stroke="#9a6a10" stroke-width="3"/><path d="M60 22l5.5 11.5 12.5 1.7-9.2 8.6 2.4 12.4L60 49.8 48.8 55.2l2.4-12.4-9.2-8.6 12.5-1.7z" fill="#fff6cf" stroke="#c98d14" stroke-width="2"/></svg></div><h2>🏆 كأس سيدة القوانين!</h2><h3>نجوتِ من قلعة اللهب</h3><p>فتحتِ البوابات الست بالقوانين: السرعة، الوزن، الشغل، الضغط، الكثافة، وأوم.</p>
+  <div class="meas"><div><small>الزمن</small><strong>${AR(secs)} ث</strong></div><div><small>الشارة</small><strong>سيدة القوانين</strong></div><div><small>إجابات صحيحة</small><strong>${AR(P.right)} من ${AR(P.tries)}</strong></div></div>
+  <p class="help">${first?'يمكنك دخول القلعة من جديد بأرقام مختلفة.':'جرّبي كسر رقمك الزمني.'}</p><button class="primary" id="mResume">العودة إلى الجزيرة</button>`);$('mResume').onclick=resume}
+
+/* حدود الحركة داخل المعبد: لا عبور لبوابة مغلقة */
+function templeBounds(nx,nz){nx=Math.max(TX-4.6,Math.min(TX+4.6,nx));for(const g of gates)if(!g.open){if(nz<g.z+.8){nz=g.z+.8}break}return[nx,Math.max(T_END-2,Math.min(7,nz))]}
+function updateTemple(dt){
+  $('bossbar').hidden=true;tm.grace=Math.max(0,tm.grace-dt);
+  for(const f of fires){const x=Math.sin(T*f.sp+f.ph)*3.9;f.n.p[0]=x;f.n.r[2]-=dt*5;
+    if(Math.hypot(pl.x-TX-x,pl.z-f.z)<.95&&pl.y<.9){damage(TX+x,f.z);if(area()!=='temple')return}}
+  const i=tm.cp;
+  if(i<6&&pl.z<GATE_Z[i]+1.6){askGate(i);return}
+  if(!tm.grace)tm.wallZ-=dt*(1.5+tm.cp*.12);
+  tm.wallZ=Math.min(tm.wallZ,pl.z+14);wall.p[2]=tm.wallZ;wall.p[1]=Math.sin(T*5)*.15;
+  if(tm.wallZ<=pl.z+.5){pl.hp--;SFX.hurt();cam.shake=.4;if(pl.hp<=0)return templeFail('أدركتك الحمم. حاولي من آخر بوابة.');tm.wallZ=pl.z+11;pl.vy=7;pl.ground=false;pl.inv=1.4;toast('الحمم تلسعك! أسرعي.',2)}
+  if(pl.z<T_END+1&&Math.abs(pl.x-TX)<2.5)winTemple();
+}
+/* لافتات البوابات */
+const gateSigns=GATES.map(G=>{const d=document.createElement('div');d.className='sign';d.hidden=true;d.innerHTML=`<small>${G.name}</small><strong>${G.law}</strong>`;$('signs').appendChild(d);return d});
+function updateGateSigns(){
+  /* إنذار الحمم: وهج يشتد كلما اقتربت */
+  if(area()==='temple'){const ex=cam.eye[0]-TX,ey=cam.eye[1],ez=cam.eye[2];for(const f of fires)f.n.visible=Math.hypot(f.n.p[0]-ex,f.n.p[1]-ey,f.n.p[2]-ez)>4.5;wall.visible=ez<tm.wallZ-3;for(const g of gates){const dz=ez-g.z;g.n.children[2].visible=!(dz>-4&&dz<17)}}
+  const run=state==='play'&&area()==='temple',gap=Math.max(0,tm.wallZ-pl.z),h=$('heat');h.hidden=!run;
+  if(run){h.style.setProperty('--glow',Math.max(.2,Math.min(1,1-gap/15)));$('heatTxt').textContent=`🔥 الحمم خلفك: ${AR(Math.ceil(gap))} م`;h.classList.toggle('danger',gap<6)}gateSigns.forEach((d,i)=>{const show=state==='play'&&area()==='temple'&&i===tm.cp&&toastTimer<=0;const s=show&&R.project([TX,5.2,GATE_Z[i]]);d.hidden=!s;if(!s)return;
+  const w=d.offsetWidth/2;d.style.left=Math.max(8+w,Math.min(innerWidth-8-w,s[0]))+'px';d.style.top=Math.max(innerHeight*.27,s[1])+'px'})}
+/* ===== مكافآت تُفتح + مؤثرات حماسية ===== */
+const REW=[
+ {id:'scarf',need:()=>P.crystals.length>=1,name:'وشاح الذهب',desc:'وشاح ذهبي متوهج (بعد أول تجربة)'},
+ {id:'boots',need:()=>P.crystals.length>=2,name:'حذاء البرق',desc:'جري أسرع بنسبة ١٢٪ (بعد تجربتين)'},
+ {id:'trail',need:()=>P.crystals.length>=3,name:'أثر النجوم',desc:'نجوم تتطاير خلفك وأنتِ تركضين (بعد ٣ تجارب)'},
+ {id:'jump',need:()=>P.crystals.length>=4,name:'قفزة الصقر',desc:'قفزة أعلى بنسبة ١٢٪ (بعد ٤ تجارب)'},
+ {id:'aura',need:()=>P.crystals.length>=5,name:'هالة الأبطال',desc:'هالة متوهجة تحت قدميك (بعد ٥ تجارب)'},
+ {id:'crown',need:()=>!!P.temple,name:'تاج اللهب',desc:'تاج ناري بعد إكمال قلعة اللهب'},
+ {id:'cup',need:()=>!!P.temple,name:'🏆 كأس سيدة القوانين',desc:'كأس ذهبي لمن أنهت قلعة اللهب'}];
+const has=id=>REW.find(r=>r.id===id).need();
+const fxN={};
+{const t=layan.torso,h=layan.head;
+ fxN.scarf=grp(t,0,0,0);put(fxN.scarf,'ring',0xffd24a,0,.8,0,.6,1.5,.55,{glow:.8});const tail=put(fxN.scarf,'box',0xffd24a,.2,.5,-.3,.16,.7,.06,{glow:.5});fxN.tail=tail;
+ fxN.crown=grp(h,0,.3,0);for(const x of[-1,0,1])put(fxN.crown,'cone',x?0xff8a3d:0xffd24a,x*.17,.1+(x?0:.08),0,.13,.3+(x?0:.12),.13,{glow:.9});
+ fxN.cup=grp(layan.arms[0],0,-.72,.04);fxN.cup.r=[3.1416,0,0];{const c=fxN.cup,G=0xffc83d;put(c,'box',0xd9981a,0,.03,0,.3,.06,.3,{glow:.4});put(c,'cyl',G,0,.2,0,.07,.28,.07,{glow:.5});put(c,'cone',G,0,.52,0,.46,.4,.46,{glow:.7}).rot(3.1416,0,0);for(const x of[-1,1])put(c,'box',G,x*.27,.5,0,.05,.22,.05,{glow:.6});put(c,'sph',0xfff6cf,0,.55,.2,.1,.1,.05,{glow:1})}
+ fxN.aura=put(scene,'ring',0xffd27a,0,0,0,1,1,1,{glow:1,alpha:.65,shadow:false});}
+function fxPose(){const on=state!=='film'&&state!=='title'&&has('cup');fxN.cup.visible=on;if(on&&state!=='lab'){layan.arms[0].r=[-2.55+Math.sin(T*3)*.07,0,-.22]}}
+let fxT=0,fxStep=0,rewQ=0;
+const fxIsPlay=()=>state==='play'||state==='lab';
+function confetti(x,y,z){for(const c of[0xffd24a,0x6ff5e6,0xff6f61,0xb77bff])burst(x,y,z,c,12)}
+function fxTick(dt){
+  const on=state!=='film'&&state!=='title';
+  fxN.scarf.visible=on&&has('scarf');fxN.crown.visible=on&&has('crown');
+  fxN.tail.r=[.2+Math.sin(T*6+pl.speed)*.2+Math.min(.9,pl.speed*.1),0,0];
+  const au=on&&has('aura')&&area()!=='cave'||on&&has('aura');fxN.aura.visible=au&&state!=='lab';
+  if(fxN.aura.visible){const s=1.7+Math.sin(T*3)*.25;fxN.aura.p=[pl.x,pl.y+.06,pl.z];fxN.aura.s=[s,1,s]}
+  if(state==='play'){fxStep-=dt;
+    if(pl.speed>1&&pl.ground&&fxStep<=0){fxStep=.07;if(has('trail'))burst(pl.x-Math.sin(pl.face)*.4,pl.y+.5,pl.z-Math.cos(pl.face)*.4,0xffe27a,1);if(has('boots')&&Math.random()<.5)burst(pl.x,pl.y+.1,pl.z,0x6ff5e6,1)}
+    if(has('crown')&&Math.random()<dt*10)burst(pl.x,pl.y+2.6,pl.z,0xff8a3d,1);
+    /* إعلان المكافآت الجديدة */
+    if(!P.rew)P.rew=[];const nw=REW.filter(r=>r.need()&&!P.rew.includes(r.id));
+    if(nw.length&&state==='play'&&(rewQ-=dt)<=0){rewQ=0;nw.forEach(r=>P.rew.push(r.id));save();SFX.win();cam.shake=Math.max(cam.shake,.25);confetti(pl.x,pl.y+1.5,pl.z);
+      toast(`🎁 فتحتِ مكافأة: ${nw.map(r=>r.name).join(' + ')} — ${nw[0].desc.split(' (')[0]}`,6)}
+    else if(nw.length&&rewQ<=0)rewQ=0.8}}
+/* ===== المشاهد والواجهة والحلقة ===== */
+function showModal(html){const m=$('modal');m.innerHTML=`<div class="card" role="dialog">${html}</div>`;m.hidden=false;const b=m.querySelector('button');if(b)b.focus({preventScroll:true})}
+function hideModal(){$('modal').hidden=true;$('modal').innerHTML=''}
+let backTo=null;
+function resume(){hideModal();state=backTo||'play';backTo=null;last=performance.now()}
+
+/* المختبر */
+function openLab(k){
+  state='lab';lab=k;const d=LABS[k],q=ZONES[k];pl.scoping=false;$('scopeFx').hidden=true;SFX.click();
+  showHud(false);$('toast').hidden=true;toastTimer=0;d.vals={};for(const c of d.controls)d.vals[c.id]=c.val;d.reset(d.vals);labRun=null;
+  pl.x=q.x-d.halfW+1;pl.z=q.z+3.8;pl.y=LEVEL;pl.face=2.2;
+  const el=$('lab');el.hidden=false;
+  el.innerHTML=`<div class="labhead"><h2>${d.title}</h2><div class="row2"><button class="ghost sigma" id="labBook" aria-label="دفتر القوانين">Σ</button><button class="ghost" id="labClose" aria-label="إغلاق التجربة">خروج</button></div></div>
+  <p class="lead">${d.lead}</p>
+  <div id="ctrls">${d.controls.map(c=>c.options?`<div class="ctl"><span>${c.label}</span><div class="seg">${c.options.map(([v,t])=>`<button data-c="${c.id}" data-v="${v}" class="${v===c.val?'sel':''}">${t}</button>`).join('')}</div></div>`
+    :`<label class="ctl"><span>${c.label}</span><input type="range" id="c_${c.id}" data-c="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.val}"><output id="o_${c.id}">${c.val} ${c.unit}</output></label>`).join('')}</div>
+  <div class="lawcard"><h3>${d.lawName}</h3>${d.formula.map(x=>`<p>${x}</p>`).join('')}<small>${d.terms}</small><div class="real say"><i aria-hidden="true">ل</i><div><b>ليان تشرح:</b> ${REAL[REAL_OF[k]]}</div></div><div class="subs"><small>بقيمك أنتِ:</small><strong id="lawSub"></strong></div></div>
+  <div class="meas" id="meas"></div><div id="bars" hidden><i></i><b></b><small>أصفر: طاقة وضع · برتقالي: طاقة حركية</small></div>
+  <p id="labMsg" aria-live="polite"></p><div id="quiz"></div>
+  <button class="primary" id="labGo">نفّذي التجربة</button>`;
+  const set=(id,v)=>{d.vals[id]=v;labRun=null;d.reset(d.vals);drawLaw(false);$('labMsg').textContent='';$('quiz').innerHTML='';$('labGo').disabled=false;$('labGo').hidden=false;drawMeas()};
+  el.querySelectorAll('input[type=range]').forEach(i=>i.oninput=()=>{const c=d.controls.find(c=>c.id===i.dataset.c);$('o_'+c.id).textContent=i.value+' '+c.unit;set(c.id,+i.value)});
+  el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));SFX.click();set(b.dataset.c,+b.dataset.v)});
+  $('labClose').onclick=closeLab;$('labBook').onclick=openBook;
+  $('labGo').onclick=()=>{d.reset(d.vals);drawLaw(false);labRun={};$('labGo').disabled=true;$('labMsg').textContent='راقبي القياسات…';$('quiz').innerHTML='';SFX.click();el.scrollTop=0};
+  drawLaw(false);drawMeas();$('labGo').focus({preventScroll:true});
+}
+function drawLaw(done){$('lawSub').textContent=AR(LABS[lab].sub(LABS[lab].vals,done).replace(/(\d)\.(\d)/g,'$1٫$2'))}
+function drawMeas(){const d=LABS[lab];$('meas').innerHTML=d.measures().map(([a,b])=>`<div><small>${a}</small><strong dir="auto">${b}</strong></div>`).join('');
+  if(d.bars){const[p,k]=d.bars(),e=$('bars');e.hidden=false;e.querySelector('i').style.width=p*100+'%';e.querySelector('b').style.width=k*100+'%'}}
+function labFinish(){
+  const d=LABS[lab],r=d.result();labRun=null;drawLaw(true);$('labMsg').textContent=r.msg;$('labMsg').className=r.ok?'good':'warn';$('labGo').disabled=false;
+  if(!r.ok){SFX.bad();$('labGo').textContent='جرّبي مرة أخرى';return}
+  SFX.win();$('labGo').hidden=true;{const q0=ZONES[lab];confetti(q0.x,LEVEL+1.8,q0.z);cam.shake=.22}
+  const q=d.q,box=$('quiz');
+  box.innerHTML=`<div class="law">${d.law}</div><p class="qq">${q.q}</p>${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}<p id="why" aria-live="polite"></p>`;
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===q.c;P.tries++;
+    if(!ok){SFX.bad();b.classList.add('no');b.disabled=true;$('why').textContent='ليست هذه. فكّري في القانون المكتوب أعلاه وحاولي ثانية.';return}
+    P.right++;b.classList.add('yes');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);SFX.coin();
+    const first=!P.crystals.includes(lab);if(first){P.crystals.push(lab);addBadge(d.reward.badge);pl.hp=maxHp()}save();
+    $('why').innerHTML=`${q.why}${first?`<br><strong>بلورة توازن + شارة «${d.reward.badge}».</strong> ${d.reward.text}`:''}`;
+    const done=document.createElement('button');done.className='primary';done.textContent='العودة إلى الجزيرة';done.onclick=closeLab;box.appendChild(done);done.focus({preventScroll:true});$('lab').scrollTop=9999});
+  box.querySelector('.opt').focus({preventScroll:true});$('lab').scrollTop=9999;
+}
+function closeLab(){const d=LABS[lab];d.reset(d.vals);$('lab').hidden=true;pl.x=ZONES[lab].x;pl.z=ZONES[lab].z+4.5;lab=null;labRun=null;state='play';cam.yaw=0;showHud(true);snapCam();
+  if(P.crystals.length===3&&!P.cave)toast('انفتح كهف الصدى!',4);else if(P.crystals.length===5&&P.cave&&!P.boss)toast('سقط حاجز عرين العملاق!',4)}
+
+/* المشهد الافتتاحي */
+const INTRO=[
+  {d:5,text:'جزيرة الحركة. كان كل شيء فيها يتحرك بتوازن دقيق…',cam:k=>[[Math.sin(k*1.4-.7)*95,48-k*14,Math.cos(k*1.4-.7)*95],[0,0,-5]]},
+  {d:4,text:'حتى انطفأ قلبها، واختلّت قوانين الحركة، واستيقظ العملاق.',cam:k=>[[9-k*4,8,-28-k*4],[0,4,-50]]},
+  {d:4.5,text:'ليان تصل إلى الجزيرة.',walk:[0,31,0,22],cam:(k)=>[[5,4,21],[0,2,31-9*k]]},
+  {d:4.5,text:'«البلورة الكبرى معتمة… خمس شظايا من توازنها مفقودة.»',walk:[0,22,-1.5,10],cam:(k)=>[[-7+k*3,4.5,14-k*2],[0,3,3]]},
+  {d:4,text:'«وهذا الصندوق لا يتحرك وحده. لا بد من قوة!»',walk:[-27,28,-31,23],cam:k=>[[-27+k*3,6,31-k*2],[-31,1.5,19]]},
+  {d:4.5,text:'جهاز الرصد يقيس الكتلة والسرعة والطاقة.',walk:[-31,23,-31,23],scope:true,cam:k=>[[-28.5-k,3.6,27-k*.6],[-32,2,20]]},
+  {d:3,text:'التحكم لكِ الآن.',walk:[0,28,0,28],cam:k=>[[0,5,36-k],[0,2,28]]}
+];
+let intro={i:0,t:0};
+function startIntro(){hideModal();$('title').hidden=true;state='intro';intro={i:0,t:0};$('intro').hidden=false;SFX.init();applyCfg()}
+function endIntro(){$('intro').hidden=true;$('scopeFx').hidden=true;pl.scoping=false;state='play';pl.x=0;pl.z=28;pl.face=3.14159;cam.yaw=0;snapCam();showHud(true);toast('حاربي الوحوش بزر «عصا» وزر «رمي». كل تجربة تقوّي سلاحك.',6)}
+function updateIntro(dt){
+  const s=INTRO[intro.i];intro.t+=dt;const k=Math.min(1,intro.t/s.d);$('caption').textContent=s.text;
+  if(s.walk){const[a,b,c,d]=s.walk,w=Math.min(1,k*1.35);pl.x=a+(c-a)*w;pl.z=b+(d-b)*w;pl.y=heightAt(pl.x,pl.z);const mv=Math.hypot(c-a,d-b);if(mv&&w<1){pl.face=Math.atan2(c-a,d-b);pl.speed=4}else{pl.speed=0;pl.face=mv?Math.atan2(c-a,d-b):s.scope?-2.5:3.14159}}
+  if(intro.i===5){pl.face=-2.6;pl.scoping=true;$('scopeFx').hidden=false}else{pl.scoping=false;$('scopeFx').hidden=true}
+  let[e,t]=s.cam(CFG.reduce?.5:k);cam.eye=e;cam.target=t;cam.focus=intro.i<2?[0,0,-10]:[pl.x,0,pl.z];
+  if(intro.t>=s.d){intro.i++;intro.t=0;if(intro.i>=INTRO.length)endIntro()}
+}
+
+/* القوائم */
+function showHud(v){$('hud').hidden=!v}
+function pauseMenu(){state='modal';SFX.click();const sl=(id,t,v,max=1)=>`<label class="ctl"><span>${t}</span><input type="range" id="${id}" min="0" max="${max}" step="0.1" value="${v}"></label>`,
+  ch=(id,t,v)=>`<label class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}> ${t}</label>`;
+  showModal(`<h2>الإيقاف المؤقت</h2><button class="primary" id="mResume">متابعة اللعب</button>
+  ${sl('sMusic','الموسيقى',CFG.music)}${sl('sSfx','المؤثرات',CFG.sfx)}${sl('sSens','حساسية الكاميرا',CFG.sens,2)}
+  ${ch('sReduce','تقليل حركة الكاميرا والاهتزاز',CFG.reduce)}${ch('sShadow','الظلال',CFG.shadows)}${ch('sLow','دقة أقل (أداء أسرع)',CFG.low)}
+  <h3>الشارات</h3><div class="badges">${P.badges.length?P.badges.map(b=>`<span>${b}</span>`).join(''):'لم تجمعي شارة بعد'}</div>
+  <h3>المكافآت</h3><div class="badges">${REW.map(r=>`<span title="${r.desc}">${r.need()?'✓ ':'🔒 '}${r.name}</span>`).join('')}</div>
+  <h3>التحكم</h3><p class="help">لوحة المفاتيح: WASD أو الأسهم للحركة، المسافة للقفز، E للتفاعل، F للرصد، Q للدرع، J للنبضة، K للضرب بالعصا، L لرمي الكرة، M للخريطة، N لدفتر القوانين. اسحبي بالفأرة لتدوير الكاميرا.<br>يد الألعاب: العصا اليسرى للحركة واليمنى للكاميرا، A قفز، X تفاعل، Y رصد، LB درع، RB نبضة، B ضرب، RT رمي، Back خريطة، السهم للأعلى لدفتر القوانين، Start إيقاف.</p>
+  <button class="ghost" id="mStuck">العودة إلى المخيم</button><button class="ghost" id="mReset">لعبة جديدة</button>`);
+  $('mResume').onclick=resume;
+  for(const[id,k]of[['sMusic','music'],['sSfx','sfx'],['sSens','sens']])$(id).oninput=e=>{CFG[k]=+e.target.value;applyCfg()};
+  for(const[id,k]of[['sReduce','reduce'],['sShadow','shadows'],['sLow','low']])$(id).onchange=e=>{CFG[k]=e.target.checked;applyCfg()};
+  $('mStuck').onclick=()=>{tm.quiz=null;stopGear();bossReset();SFX.tense=false;caveTime=0;pl.x=0;pl.z=28;pl.y=LEVEL;pl.hp=maxHp();snapCam();resume()};
+  let sure=false;$('mReset').onclick=e=>{if(!sure){sure=true;e.target.textContent='اضغطي مرة أخرى لمسح التقدم';return}P=fresh();save();newWorld();hideModal();startIntro();showHud(false)};
+}
+function newWorld(){tm.quiz=null;stopGear();bossReset();SFX.tense=false;caveTime=0;pl.x=0;pl.z=28;pl.y=LEVEL;pl.vy=0;pl.hp=maxHp();keyObj.visible=!P.key;heart.tint(P.boss?0x8affd0:0x6a6f7c);heart.glow=P.boss?.9:.15;lid.r[0]=0;
+  enemies.forEach(e=>{e.dead=0;e.n.visible=true;e.x=e.hx;e.z=e.hz;e.hp=3})}
+function mapMenu(){state='modal';SFX.click();showModal(`<h2>خريطة الجزيرة</h2><canvas id="bigmap" width="640" height="640"></canvas><p class="help">${objective().t}</p><button class="primary" id="mResume">إغلاق الخريطة</button>`);
+  $('mResume').onclick=resume;drawMap($('bigmap'),true)}
+function drawMap(cv,big){
+  const c=cv.getContext('2d'),W=cv.width,view=big?140:60,cx=big?0:pl.x,cz=big?0:pl.z,s=W/view,X=x=>(x-cx)*s+W/2,Z=z=>(z-cz)*s+W/2;
+  c.clearRect(0,0,W,W);c.fillStyle='#17677d';c.fillRect(0,0,W,W);
+  if(area()==='temple'){c.fillStyle='#7a2310';c.fillRect(0,0,W,W);const z=v=>12+(v-T_END)/(8-T_END)*(W-24);c.fillStyle='#6a5560';c.fillRect(W/2-18,0,36,W);
+    gates.forEach((g,i)=>{c.fillStyle=g.open?'#fff':'#'+GATES[i].color.toString(16).padStart(6,'0');c.fillRect(W/2-18,z(g.z),36,5)});c.fillStyle='#ffa229';c.fillRect(W/2-18,z(Math.min(8,tm.wallZ)),36,7);
+    c.fillStyle='#fff';c.beginPath();c.arc(W/2+(pl.x-TX)*3,z(pl.z),7,0,7);c.fill();return}
+  if(area()==='cave'){c.fillStyle='#171325';c.fillRect(0,0,W,W);const k=W/80,x=v=>W/2+(v-CX)*k,z=v=>W-8+(v-6)*k;c.fillStyle='#575066';c.fillRect(x(CX-6),z(-68),12*k,74*k);c.fillRect(x(CX+6),z(-40),8*k,8*k);
+    const dot=(a,b,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(x(a),z(b),r,0,7);c.fill()};dot(CX,-63,'#7dffb2',6);if(!P.key)dot(CX+11,-36,'#ffd23f',5);dot(pl.x,pl.z,'#fff',5);return}
+  c.fillStyle='#e6cf93';c.beginPath();c.arc(X(0),Z(0),67*s,0,7);c.fill();c.fillStyle='#6fbd5a';c.beginPath();c.arc(X(0),Z(0),62*s,0,7);c.fill();
+  c.textAlign='center';c.font=`700 ${big?18:0}px Tajawal,sans-serif`;
+  const dot=(x,z,col,r)=>{c.fillStyle=col;c.beginPath();c.arc(X(x),Z(z),r,0,7);c.fill();c.lineWidth=2;c.strokeStyle='#0d2230';c.stroke()};
+  for(const k in ZONES){const q=ZONES[k];if(k==='camp'){dot(q.x,q.z,'#e9764f',big?10:6);if(big){c.fillStyle='#0d2230';c.fillText(q.name,X(q.x),Z(q.z)+30)}continue}
+    const done=P.crystals.includes(k)||k==='cave'&&P.cave||k==='boss'&&P.boss;dot(q.x,q.z,done?'#ffffff':'#'+q.color.toString(16).padStart(6,'0'),big?13:8);
+    if(big){c.fillStyle='#0d2230';c.fillText(q.name+(done?' ✓':''),X(q.x),Z(q.z)+34)}}
+  for(const e of enemies)if(!e.dead)dot(e.x,e.z,'#57317a',big?5:4);
+  const o=objective();if(o.x!==null){c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(X(o.x),Z(o.z),(big?20:13)+Math.sin(T*5)*3,0,7);c.stroke()}
+  c.save();c.translate(X(pl.x),Z(pl.z));c.rotate(Math.PI-pl.face);c.fillStyle='#fff';c.strokeStyle='#0d2230';c.lineWidth=2;c.beginPath();const r=big?14:11;c.moveTo(0,-r);c.lineTo(r*.7,r*.7);c.lineTo(0,r*.3);c.lineTo(-r*.7,r*.7);c.closePath();c.fill();c.stroke();c.restore();
+}
+function endScreen(){state='modal';showModal(`<h2>عاد التوازن إلى الجزيرة</h2><p>أضاءت البلورة الكبرى من جديد، وانتهى اختلال العملاق. أحسنتِ يا ليان.</p>
+  <div class="meas"><div><small>الشارات</small><strong>${AR(P.badges.length)}</strong></div><div><small>شظايا الطاقة</small><strong>${AR(P.shards.length)}/٦</strong></div><div><small>إجابات صحيحة</small><strong>${AR(P.right)} من ${AR(P.tries)}</strong></div></div>
+  <div class="badges">${P.badges.map(b=>`<span>${b}</span>`).join('')}</div><p class="help">بقيت أسرار؟ تابعي الاستكشاف: المفتاح والصندوق وحارس التروس.</p><button class="primary" id="mTemple">المرحلة التالية: قلعة اللهب</button><button class="ghost" id="mResume">لاحقاً، أستكشف أولاً</button>`);$('mTemple').onclick=enterTemple;$('mResume').onclick=resume}
+
+/* ---------- التحكم ---------- */
+const keys={},stick={x:0,y:0};
+addEventListener('keydown',e=>{
+  const c=e.code;
+  if(state==='play'){keys[c]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(c))e.preventDefault();if(e.repeat)return;
+    if(c==='Space')jump();else if(c==='KeyE'||c==='Enter')interact();else if(c==='KeyF')toggleScope();else if(c==='KeyQ')useShield();else if(c==='KeyJ')usePulse();else if(c==='KeyK')useSword();else if(c==='KeyL')useThrow();else if(c==='KeyM')mapMenu();else if(c==='KeyN')openBook();else if(c==='Escape'||c==='KeyP')pauseMenu()}
+  else if(state==='modal'&&(c==='Escape'||c==='KeyM'))resume();else if(state==='lab'&&c==='Escape')closeLab();else if(state==='intro'&&c==='Escape')endIntro();else if(state==='fly'&&(c==='Escape'||c==='Space'||c==='Enter'))endFly();else if(state==='film'&&c==='Escape')closeClip();
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;stick.x=stick.y=0});
+const cv=$('gl');let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||state!=='play')return;cam.yaw-=(e.clientX-drag.x)*.006*CFG.sens;cam.pitch=Math.max(.08,Math.min(1.1,cam.pitch+(e.clientY-drag.y)*.004*CFG.sens));drag.x=e.clientX;drag.y=e.clientY});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(drag&&e.pointerId===drag.id)drag=null});
+cv.addEventListener('wheel',e=>{cam.dist=Math.max(5,Math.min(14,cam.dist+Math.sign(e.deltaY)*.8));e.preventDefault()},{passive:false});
+(function(){const pad=$('stick'),knob=$('knob');let id=null;
+  const mv=e=>{const r=pad.getBoundingClientRect(),m=r.width/2;let x=(e.clientX-r.left-m)/(m*.7),y=(e.clientY-r.top-m)/(m*.7);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=-y;knob.style.transform=`translate(${x*m*.55}px,${y*m*.55}px)`};
+  pad.addEventListener('pointerdown',e=>{id=e.pointerId;try{pad.setPointerCapture(id)}catch(_){}mv(e);e.preventDefault()});
+  pad.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(ev,()=>{id=null;stick.x=stick.y=0;knob.style.transform=''})})();
+for(const[id,fn]of[['bJump',jump],['bAct',interact],['bScope',toggleScope],['bShield',useShield],['bPulse',usePulse],['bSword',useSword],['bThrow',useThrow]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play')fn()});
+for(const[id,fn]of[['bJump',jump],['bAct',interact],['bScope',toggleScope],['bShield',useShield],['bPulse',usePulse],['bSword',useSword],['bThrow',useThrow]])$(id).addEventListener('click',e=>{if(e.detail===0&&state==='play')fn()});
+$('bMap').onclick=()=>state==='play'&&mapMenu();$('bPause').onclick=()=>state==='play'&&pauseMenu();$('mini').onclick=()=>state==='play'&&mapMenu();
+$('prompt').onclick=()=>state==='play'&&interact();$('skip').onclick=()=>state==='fly'?endFly():endIntro();
+
+let padPrev=[],padAxis={x:0,y:0,rx:0,ry:0},navCd=0;
+function gamepad(dt){
+  const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g):null;padAxis={x:0,y:0,rx:0,ry:0};if(!gp)return;
+  const dz=v=>Math.abs(v||0)<.18?0:v,down=i=>gp.buttons[i]&&gp.buttons[i].pressed,tap=i=>down(i)&&!padPrev[i];
+  if(state==='play'){padAxis={x:dz(gp.axes[0]),y:-dz(gp.axes[1]),rx:dz(gp.axes[2]),ry:dz(gp.axes[3])};
+    if(tap(0))jump();if(tap(2))interact();if(tap(3))toggleScope();if(tap(4))useShield();if(tap(5))usePulse();if(tap(1))useSword();if(tap(7))useThrow();if(tap(8))mapMenu();if(tap(12))openBook();if(tap(9))pauseMenu()}
+  else if(state==='intro'){if(tap(0)||tap(9))endIntro()}
+  else if(state==='fly'){if(tap(0)||tap(9))endFly()}
+  else if(state==='film'){if(tap(0))filmToggle();if(tap(1)||tap(9))closeClip()}
+  else{const root=!$('modal').hidden?$('modal'):state==='lab'?$('lab'):$('title');
+    const items=[...root.querySelectorAll('button:not([disabled]):not([hidden]),input')];let i=items.indexOf(document.activeElement);
+    navCd-=dt;const ax=dz(gp.axes[0]),ay=dz(gp.axes[1]);let v=0,h=0;
+    if(tap(13))v=1;if(tap(12))v=-1;if(tap(15))h=1;if(tap(14))h=-1;if(navCd<=0){if(Math.abs(ay)>.6){v=Math.sign(ay);navCd=.22}else if(Math.abs(ax)>.6){h=Math.sign(ax);navCd=.18}}
+    const el=items[i];
+    if(h&&el&&el.type==='range'){h>0?el.stepDown():el.stepUp();el.dispatchEvent(new Event('input'))}else if(h)v=-h;
+    if(v&&items.length){i=(i+v+items.length)%items.length;items[i].focus()}
+    if(tap(0)&&el)el.click();if(tap(1)||tap(9)){if(state==='modal')resume();else if(state==='lab')closeLab()}}
+  padPrev=gp.buttons.map(b=>b.pressed);
+}
+
+/* ---------- التحديث ---------- */
+function updatePlayer(dt){
+  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+stick.x+padAxis.x;
+  let iy=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+stick.y+padAxis.y;
+  const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
+  cam.yaw-=padAxis.rx*dt*2.4*CFG.sens;cam.pitch=Math.max(.08,Math.min(1.1,cam.pitch+padAxis.ry*dt*1.5*CFG.sens));
+  const run=(P.crystals.includes('friction')?8:6.4)*(has('boots')?1.12:1),sy=indoor()?0:Math.sin(cam.yaw),cy=indoor()?1:Math.cos(cam.yaw);
+  const mx=(cy*ix-sy*iy)*run,mz=(-sy*ix-cy*iy)*run;pl.speed=Math.hypot(mx,mz);
+  if(pl.speed>.3){const a=Math.atan2(mx,mz),d=Math.atan2(Math.sin(a-pl.face),Math.cos(a-pl.face));pl.face+=d*Math.min(1,dt*14)}
+  let nx=pl.x+(mx+pl.kx)*dt,nz=pl.z+(mz+pl.kz)*dt;pl.kx*=Math.pow(.02,dt);pl.kz*=Math.pow(.02,dt);
+  if(area()==='cave'){
+    const alcove=nz<-32.4&&nz>-39.6;nx=Math.max(CX-5,Math.min(CX+(alcove?13:5),nx));if(pl.x>CX+5&&nx>CX+5)nz=Math.max(-39.4,Math.min(-32.6,nz));nz=Math.max(-65,Math.min(3,nz));
+  }else if(area()==='temple'){[nx,nz]=templeBounds(nx,nz)}else{
+    for(const c of colliders){if(c.boss&&P.boss)continue;if(c.st&&(!stationRoot[c.st].visible))continue;const dx=nx-c.x,dz=nz-c.z,d=Math.hypot(dx,dz),m=c.r+.4;if(d<m&&d>.001){nx=c.x+dx/d*m;nz=c.z+dz/d*m}}
+    const d=Math.hypot(nx,nz);if(d>63){nx*=63/d;nz*=63/d}
+    if(barrier.visible){const dx=nx,dz=nz-ZONES.boss.z,d2=Math.hypot(dx,dz);if(d2<BR+.5&&d2>.01){nx=dx/d2*(BR+.5);nz=ZONES.boss.z+dz/d2*(BR+.5);if(toastTimer<=0)toast('الحاجز مغلق: تحتاجين ٥ بلورات وعبور الكهف.')}}
+  }
+  pl.x=nx;pl.z=nz;
+  const gy=heightAt(pl.x,pl.z);
+  if(pl.ground&&pl.y-gy<.6){pl.y=gy}else{pl.vy-=22*dt;pl.y+=pl.vy*dt;pl.ground=false;if(pl.y<=gy&&pl.vy<=0){pl.y=gy;pl.vy=0;pl.ground=true;pl.jumps=0}}
+}
+function updateWorld(dt){
+  pl.inv=Math.max(0,pl.inv-dt);pl.shieldOn=Math.max(0,pl.shieldOn-dt);pl.shieldCd=Math.max(0,pl.shieldCd-dt);pl.pulseCd=Math.max(0,pl.pulseCd-dt);
+  if(area()==='island'){
+    for(const e of enemies){
+      if(e.dead){e.dead-=dt;if(e.dead<=0&&Math.hypot(pl.x-e.hx,pl.z-e.hz)>18){e.dead=0;e.n.visible=true;e.x=e.hx;e.z=e.hz;e.hp=3}else if(e.dead<=0)e.dead=1;continue}
+      e.ph+=dt;e.stun=Math.max(0,e.stun-dt);const dx=pl.x-e.x,dz=pl.z-e.z,d=Math.hypot(dx,dz);let tx,tz,sp;
+      if(d<9&&Math.hypot(pl.x-e.hx,pl.z-e.hz)<15){tx=pl.x;tz=pl.z;sp=d<3?5:3}else{tx=e.hx+Math.sin(e.ph*.5)*4;tz=e.hz+Math.cos(e.ph*.37)*4;sp=1.6}
+      const ax=tx-e.x,az=tz-e.z,al=Math.hypot(ax,az);if(al>.3&&!e.stun){e.x+=ax/al*sp*dt;e.z+=az/al*sp*dt;e.n.r[1]=Math.atan2(ax,az)}
+      const gy=heightAt(e.x,e.z),hop=e.stun?0:Math.abs(Math.sin(e.ph*5))*.35;e.n.p=[e.x,gy+hop,e.z];e.body.s=[1+(.35-hop)*.2,1-(.35-hop)*.2,1+(.35-hop)*.2];e.body.r[2]=e.stun?Math.sin(T*25)*.2:0;
+      if(d<1.1){if(pl.vy<-1&&pl.y>gy+.6){killEnemy(e);pl.vy=7.5;pl.jumps=1}else if(pl.y<gy+1.3&&!e.stun){damage(e.x,e.z);e.stun=.8}}
+    }
+    for(const s of shards){if(!s.n.visible)continue;if(Math.hypot(pl.x-s.x,pl.z-s.z)<1.3&&Math.abs(pl.y+1-s.n.p[1])<2){P.shards.push(s.i);SFX.coin();burst(s.x,s.n.p[1],s.z,0x5ff0ff);save();toast(P.shards.length===4?'فُتحت القفزة المزدوجة! اضغطي القفز مرة ثانية في الهواء.':`شظية طاقة ${AR(P.shards.length)}/٦`,3.5)}}
+    updateBoss(dt);updateGear(dt);
+  }else if(area()==='temple'){updateTemple(dt);
+  }else{
+    caveTime-=dt;$('bossbar').hidden=true;
+    for(const m of movers){const x=Math.sin(T*m.sp+m.ph)*3.6;m.m.p[0]=x;if(m.roll)m.roll.r[0]+=dt*3;
+      if(Math.abs(pl.x-CX-x)<m.w+.35&&Math.abs(pl.z-m.z)<m.d+.35&&pl.y<m.h-.15){const front=pl.z>m.z;damage(CX+x,m.z+(front?-1:1));if(area()==='cave'&&Math.abs(pl.x-CX-x)<m.w+.35)pl.z=front?m.z+m.d+.36:m.z-m.d-.36}}
+    if(caveTime<=0){SFX.bad();pl.hp=maxHp();enterCave();toast('انتهى الوقت. حاولي مرة أخرى!',3)}
+    else if(pl.z<-61.5&&Math.abs(pl.x-CX)<2.5){const first=!P.cave;P.cave=true;if(first)addBadge('عدّاءة الكهف');leaveCave();SFX.win();save();toast(first?(P.crystals.length>=5?'نجوتِ! سقط حاجز عرين العملاق.':'نجوتِ! أكملي البلورات لفتح عرين العملاق.'):'نجوتِ من الكهف مجدداً.',4)}
+  }
+  near=null;let bd=1e9;for(const it of interactions()){const d=Math.hypot(pl.x-it.x,pl.z-it.z)-(it.pri?10:0);if(Math.hypot(pl.x-it.x,pl.z-it.z)<it.r&&d<bd){bd=d;near=it}}
+}
+function ambient(dt){
+  heart.r[1]+=dt*.7;heart.p[1]=3.4+Math.sin(T*1.5)*.2;halo.r=[1.3+Math.sin(T*.5)*.3,0,T*.6];halo2.r=[T*.8,0,.5];
+  ORDER.forEach((k,i)=>{const on=P.crystals.includes(k);pips[i].tint(on?ZONES[k].color:0x4a4a55);pips[i].glow=on?.9:0});
+  for(const k in beacons){const b=beacons[k];b.r[1]+=dt;b.p[1]=LEVEL+4+Math.sin(T*2+b.p[0])*.15}
+  scene.flame.s=[.6+Math.sin(T*13)*.08,1.1+Math.sin(T*9)*.2,.6];clouds.r[1]+=dt*.006;sea.p[1]=-.75+Math.sin(T*.8)*.08;
+  for(const s of shards){s.n.visible=!P.shards.includes(s.i);s.n.r[1]+=dt*2;s.n.p[1]=heightAt(s.x,s.z)+1+Math.sin(T*3+s.i)*.2}
+  scene.caveGate.visible=P.crystals.length<3;keyObj.visible=!P.key;keyObj.r[1]+=dt*2;portal.r[2]+=dt;
+  lid.r[0]+=((P.chest?-1.9:0)-lid.r[0])*Math.min(1,dt*4);
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;p.vy-=14*dt;p.m.p[0]+=p.vx*dt;p.m.p[1]+=p.vy*dt;p.m.p[2]+=p.vz*dt;p.m.r[0]+=dt*9;const s=Math.max(0,p.t)*.27;p.m.s=[s,s,s];if(p.t<=0){drop(p.m);parts.splice(i,1)}}
+  if(ringT>0){ringT-=dt;const r=(1-ringT/.35)*pl.pulseR*2;ring.visible=true;ring.p=[pl.x,pl.y+.6,pl.z];ring.s=[r,2,r]}else ring.visible=false;
+  fxTick(dt);if(state!=='film'){layan.root.p=[pl.x,pl.y,pl.z];layan.root.r[1]=pl.face;layan.root.visible=state!=='title';layan.body.visible=!(pl.inv>0&&Math.floor(T*14)%2);
+  layan.shield.visible=pl.shieldOn>0;animateLayan(layan,T,state==='lab'?0:pl.speed,!pl.ground,pl.scoping);fxPose()}updateWeapons(state==='modal'||state==='film'?0:dt);
+}
+function snapCam(){if(area()==='temple'){cam.yaw=0;const t=[pl.x,pl.y+1.7,pl.z-4];cam.target=cam.focus=t;cam.eye=[pl.x,t[1]+Math.sin(.52)*13,t[2]+Math.cos(.52)*13];return}
+  if(indoor()){cam.yaw=0;const t=[pl.x,pl.y+1.7,pl.z];t[2]-=2.3;cam.target=cam.focus=t;cam.eye=[pl.x,t[1]+Math.sin(.9)*14,t[2]+Math.cos(.9)*14];return}
+  const d=cam.dist,t=[pl.x,pl.y+1.7,pl.z];cam.target=t;cam.focus=t;cam.eye=[pl.x+Math.sin(cam.yaw)*d*Math.cos(cam.pitch),t[1]+Math.sin(cam.pitch)*d,pl.z+Math.cos(cam.yaw)*d*Math.cos(cam.pitch)]}
+const lerp3=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
+function updateCamera(dt){
+  if(state==='fly')return flyCam();
+  if(state==='film')return;
+  if(state==='title'){const a=CFG.reduce?.5:T*.05;cam.eye=[Math.sin(a)*52,27,Math.cos(a)*52];cam.target=[0,0,0];cam.focus=[0,0,0];return}
+  if(state==='lab'){const q=ZONES[lab],d=LABS[lab],w=innerWidth,h=innerHeight,wide=w>h&&w>760;
+    /* مساحة العرض الظاهرة خارج لوحة التجربة */
+    const asp=w/h,tv=Math.tan((asp<1?1.2:.92)/2),th=tv*asp,fx=wide?(w-390)/w:1;
+    const dist=Math.max(11,d.halfW*(asp<1?.95:1)/(th*fx));
+    let tx=q.x,ty=LEVEL+1.6;if(wide)tx-=th*dist*(1-fx);else ty-=tv*dist*.46;
+    const e=[tx,ty+dist*(asp<1?.46:.34),q.z+dist*.94],t=[tx,ty,q.z],k=Math.min(1,dt*(CFG.reduce?30:5));cam.eye=lerp3(cam.eye,e,k);cam.target=lerp3(cam.target,t,k);cam.focus=[q.x,LEVEL,q.z];return}
+  if(state!=='play')return;
+  let dist=cam.dist,pitch=cam.pitch;if(indoor()){pitch=.9;dist=14}const tp=area()==='temple';if(tp){pitch=.52;dist=13}if(boss.active&&!tp){dist=Math.max(dist,13);pitch=Math.max(pitch,.45)}
+  const gk=boss.active&&!tp?.35:0,yaw=indoor()?0:cam.yaw,ahead=tp?4:indoor()?2.3:0,t=[pl.x*(1-gk),pl.y+1.7+gk*3,pl.z+(BZ-pl.z)*gk-ahead],e=[pl.x+Math.sin(yaw)*dist*Math.cos(pitch),t[1]+Math.sin(pitch)*dist,(indoor()?t[2]:pl.z)+Math.cos(yaw)*dist*Math.cos(pitch)];
+  if(!indoor()) e[1]=Math.max(e[1],heightAt(e[0],e[2])+1);
+  const k=Math.min(1,dt*10);cam.eye=lerp3(cam.eye,e,k);cam.target=lerp3(cam.target,t,Math.min(1,dt*16));cam.focus=t;
+  if(cam.shake>0){cam.shake-=dt;if(!CFG.reduce){cam.eye[0]+=(Math.random()-.5)*cam.shake*.6;cam.eye[1]+=(Math.random()-.5)*cam.shake*.6}}
+}
+const sunDir=[.45,.78,.43];
+const ENV={temple:{sun:[.45,.78,.43],fog:hex(0x4a1720),sky:[.86,.66,.66],ground:[.75,.36,.22],near:75,far:230,sunI:.45,lamp:[0,3,0,.5]},
+  island:{sun:sunDir,fog:hex(0xa9dcef),sky:[.52,.62,.8],ground:[.36,.32,.3],near:60,far:190,sunI:.78,lamp:[0,0,0,0]},
+  cave:{sun:sunDir,fog:hex(0x2a2348),sky:[.78,.76,.98],ground:[.5,.42,.62],near:34,far:90,sunI:.5,lamp:[0,3,0,1]}};
+function environment(){
+  const fm=state==='film',c=!fm&&area()==='cave'&&state!=='title',h=!fm&&area()==='temple'&&state!=='title';cave.visible=c;temple.visible=h;sea.visible=clouds.visible=!c&&!h;
+  const e={...ENV[h?'temple':c?'cave':'island'],time:T};
+  if(c||h)e.lamp=[pl.x,pl.y+2.6,pl.z-.5,h?.5:1];
+  else if(!P.boss){const k=1-P.crystals.length/5;e.fog=lerp3(e.fog,hex(0xb9a6d8),k*.65);e.sky=lerp3(e.sky,[.56,.5,.74],k*.5)}
+  if(state==='fly'){e.near=110;e.far=300}
+  if(state==='lab'||state==='film'||state==='intro'&&intro.i<2){e.near=90;e.far=240}if(state==='title'){e.near=80;e.far=230}
+  return e;
+}
+/* ---------- الواجهة أثناء اللعب ---------- */
+let hudT=0;const labelPool=[];
+const signs={};
+for(const k of ORDER){const d=document.createElement('div');d.className='sign';d.hidden=true;d.innerHTML=`<small>${LABS[k].lawName}</small><strong>${LABS[k].sign}</strong>`;$('signs').appendChild(d);signs[k]=d}
+function updateSigns(){
+  for(const k of ORDER){const d=signs[k],q=ZONES[k];
+    const show=state==='lab'?lab===k:state==='play'&&area()==='island'&&stationRoot[k].visible&&Math.hypot(pl.x-q.x,pl.z-q.z)<20;
+    const s=show&&R.project([q.x,LEVEL+LABS[k].signY,q.z]);d.hidden=!s;if(!s)continue;
+    const w=d.offsetWidth/2,h=d.offsetHeight,W=innerWidth;
+    /* داخل الشاشة دائماً، ولا تغطيها لوحة التجربة على الشاشات العريضة */
+    const left=state==='lab'&&W>760&&W>innerHeight?390:8;
+    d.style.left=Math.max(left+w,Math.min(W-8-w,s[0]))+'px';d.style.top=Math.max(h+8,s[1])+'px'}
+}
+function updateHud(dt){
+  updateSigns();updateGateSigns();
+  if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').hidden=true}
+  /* ملصقات جهاز الرصد */
+  const L=[];
+  if(pl.scoping&&(state==='play'||state==='intro')){
+    const add=(p,t)=>{if(Math.hypot(p[0]-pl.x,p[2]-pl.z)<24){const s=R.project(p);if(s)L.push([s,t])}};
+    if(area()==='island'){
+      for(const k of ORDER)if(stationRoot[k].visible)for(const s of LABS[k].scope)add(s.p(),s.t());
+      for(const e of enemies)if(!e.dead)add([e.x,heightAt(e.x,e.z)+2,e.z],'ظل مختل · اقفزي فوقه');
+      for(const s of shards)if(s.n.visible)add([s.x,s.n.p[1]+.9,s.z],'شظية طاقة');
+      if(!P.chest)add([CHEST.x,heightAt(CHEST.x,CHEST.z)+2,CHEST.z],'صندوق مكافآت');
+      add([0,LEVEL+6.4,2],`البلورة الكبرى · ${AR(P.crystals.length)}/٥`);
+      if(!P.boss)add([CAT.x,LEVEL+2.6,CAT.z],'منجنيق · صخرة ٥٠ كغ');
+    }else if(area()==='cave'){for(const m of movers)add([CX+m.m.p[0],m.h+.8,m.z],`سرعة ${f1(Math.abs(Math.cos(T*m.sp+m.ph)*3.6*m.sp))} م/ث`);if(!P.key)add([CX+11,2.6,-36],'مفتاح')}
+    if(!pl.ground)add([pl.x,pl.y+2.4,pl.z],`ليان · ارتفاع ${f1(pl.y-heightAt(pl.x,pl.z))} م`);else if(pl.speed>1)add([pl.x,pl.y+2.4,pl.z],`ليان · ${f1(pl.speed)} م/ث`);
+  }
+  while(labelPool.length<L.length){const d=document.createElement('div');d.className='tag';$('tags').appendChild(d);labelPool.push(d)}
+  labelPool.forEach((d,i)=>{d.hidden=!L[i];if(L[i]){d.textContent=L[i][1];d.style.left=L[i][0][0]+'px';d.style.top=L[i][0][1]+'px'}});
+  if(state!=='play')return;
+  const pr=$('prompt');if(near){pr.hidden=false;pr.textContent=near.label}else pr.hidden=true;
+  $('bAct').classList.toggle('ready',!!near);
+  $('bShield').classList.toggle('off',!hasShield()||pl.shieldCd>0);$('bShield').textContent=pl.shieldCd>0?AR(Math.ceil(pl.shieldCd)):'درع';
+  $('bPulse').classList.toggle('off',pl.pulseCd>0);
+  const o=objective();const ar=$('arrow');
+  if(o.x!==null){const dx=o.x-pl.x,dz=o.z-pl.z,d=Math.hypot(dx,dz),sy=indoor()?0:Math.sin(cam.yaw),cy=indoor()?1:Math.cos(cam.yaw);ar.hidden=d<4;ar.style.transform=`rotate(${Math.atan2(cy*dx-sy*dz,-sy*dx-cy*dz)}rad)`;$('dist').textContent=d<4?'':AR(Math.round(d))+' م'}else{ar.hidden=true;$('dist').textContent=''}
+  hudT-=dt;if(hudT>0)return;hudT=.12;
+  $('hearts').innerHTML='♥'.repeat(Math.max(0,pl.hp))+'<i>'+'♥'.repeat(Math.max(0,maxHp()-pl.hp))+'</i>';
+  $('count').textContent=`بلورات ${AR(P.crystals.length)}/٥ · شظايا ${AR(P.shards.length)}/٦${P.key&&!P.chest?' · مفتاح':''}`;
+  $('goal').textContent=o.t;drawMap($('mini'),false);
+}
+/* ---------- الحلقة ---------- */
+let last=performance.now();
+function step(dt){
+  gamepad(dt);
+  if(state!=='modal'){T+=dt;
+    if(state==='play'){updatePlayer(dt);updateWorld(dt)}
+    else if(state==='intro')updateIntro(dt);
+    else if(state==='quiz')tickQuiz(dt);
+    else if(state==='film')filmTick(dt);
+    else if(state==='fly'){tm.fly+=dt;if(tm.fly>=FLY)endFly()}
+    else if(state==='lab'&&labRun){const d=LABS[lab];const done=d.step(dt);drawMeas();if(done)labFinish()}
+    door.visible=!!P.boss;doorRing.r[1]+=dt*2;ambient(dt)}
+  updateCamera(dt);
+}
+function frame(now){
+  const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+  step(dt);R.render(scene,cam,environment());updateHud(dt);requestAnimationFrame(frame);
+}
+function boot(){
+  applyCfg();pl.hp=maxHp();heart.tint(P.boss?0x8affd0:0x6a6f7c);heart.glow=P.boss?.9:.15;
+  const has=P.crystals.length||P.shards.length;$('cont').hidden=!has;
+  $('start').textContent=has?'لعبة جديدة':'ابدئي المغامرة';
+  let sure=false;$('start').onclick=()=>{if(has&&!sure){sure=true;$('start').textContent='اضغطي مجدداً لمسح التقدم';return}P=fresh();save();newWorld();startIntro()};
+  $('cont').onclick=()=>{SFX.init();applyCfg();$('title').hidden=true;state='play';showHud(true);snapCam()};
+  requestAnimationFrame(frame);
+}
+boot();
+
+/* ===== دفتر قوانين الفيزياء ===== */
+const v_=(s,sub)=>sub?`${s}<sub>${sub}</sub>`:s;
+const REAL=[
+ 'ركبت مع أبي سيارة وقطعنا ٢٤٠ كم في ٣ ساعات. قسمت المسافة على الزمن فطلعت سرعتنا المتوسطة ٨٠ كم/س، مع أننا أبطأنا في الزحام وأسرعنا في الطريق السريع.',
+ 'لاحظت أن عربة التسوق الفارغة تتحرك بدفعة خفيفة. لما امتلأت زادت كتلتها، فاحتجت قوة أكبر عشان تتسارع بنفس المقدار. هذا قانون نيوتن الثاني.',
+ 'لو وزنت نفسي على القمر أكون أخف بكثير، لأن الجاذبية هناك سدس جاذبية الأرض. لكن كتلتي ما تتغير. الوزن قوة، والكتلة كمية المادة.',
+ 'رفعت حقيبة ١٠ كغ إلى الرف: القوة ٩٨ نيوتن × متر واحد = ٩٨ جول. أما لما أحملها واقفة بلا حركة فتتعبني، لكن الشغل في الفيزياء صفر لأن ما فيه إزاحة.',
+ 'لو ضاعفت سرعة السيارة تصير طاقتها الحركية أربعة أضعاف، ولذلك تطول مسافة الفرملة كثيراً. هذا سبب التزام السرعات المحددة.',
+ 'قطار الملاهي يُرفع لأعلى قمة فتخزن فيه طاقة وضع، وبعدها تتحول لحركة في الانحدار. وخزان الماء على السطح يدفع الماء بقوة لنفس السبب.',
+ 'السكين الحاد يقطع بسهولة لأن القوة تتركز على مساحة صغيرة. والجمل ما يغوص في الرمل لأن خفّه عريض يوزع وزنه على مساحة كبيرة.',
+ 'تساءلت كيف تطفو سفينة حديدية ضخمة ومسمار صغير يغرق! الجواب أن كثافة السفينة الكلية بما فيها الهواء داخلها أقل من كثافة الماء.',
+ 'لما أفتح الباب من مقبضه البعيد عن المفصل أحتاج قوة قليلة، وقرب المفصل أحتاج قوة كبيرة. العزم = القوة × الذراع، ولهذا مفاتيح الربط طويلة.',
+ 'سخان بيتنا جهده ٢٢٠ فولت ومقاومته ٥٥ أوم، فيسحب تياراً ٢٢٠ ÷ ٥٥ = ٤ أمبير. وكلما زادت المقاومة قل التيار.',
+ 'شاحنة وسيارة صغيرة بنفس السرعة، لكن زخم الشاحنة أكبر بكثير فيصعب إيقافها. ووسادة الأمان تطيل زمن التوقف فتخفف القوة علي.',
+ 'في المطر يقل الاحتكاك بين الإطار والطريق فتطول مسافة الفرملة، وعلى الجليد يقل أكثر. لهذا تُركَّب سلاسل للإطارات في الثلج.'];
+const REAL_OF={force:1,energy:5,momentum:10,torque:8,friction:11};
+const BOOK=[
+ ['السرعة المتوسطة',`${v_('v','avg')} = ${v_('d','total')} / Δt`,[[v_('v','avg'),'السرعة المتوسطة (م/ث)'],[v_('d','total'),'المسافة الكلية (م)'],['Δt','الزمن المستغرق (ث)']]],
+ ['القوة (قانون نيوتن الثاني)',`${v_('F','net')} = m · a`,[[v_('F','net'),'محصلة القوى (نيوتن)'],['m','الكتلة (كغ)'],['a','التسارع (م/ث²)']]],
+ ['الوزن',`${v_('F','g')} = m · g`,[[v_('F','g'),'قوة الوزن (نيوتن)'],['m','الكتلة (كغ)'],['g','تسارع الجاذبية، ٩٫٨ م/ث² على الأرض']]],
+ ['الشغل','W = F · d · cos θ',[['W','الشغل (جول)'],['F','القوة (نيوتن)'],['d','الإزاحة (م)'],['θ','الزاوية بين القوة والإزاحة']]],
+ ['الطاقة الحركية','KE = ½ · m · v²',[['KE','الطاقة الحركية (جول)'],['m','الكتلة (كغ)'],['v','السرعة (م/ث)']]],
+ ['طاقة الوضع',`Δ${v_('PE','g')} = m · g · Δh`,[[`Δ${v_('PE','g')}`,'التغير في طاقة الوضع (جول)'],['m','الكتلة (كغ)'],['g','تسارع الجاذبية (م/ث²)'],['Δh','التغير في الارتفاع (م)']]],
+ ['الضغط',`p = ${v_('F','⊥')} / A`,[['p','الضغط (باسكال)'],[v_('F','⊥'),'القوة العمودية على السطح (نيوتن)'],['A','المساحة (م²)']]],
+ ['الكثافة','ρ = m / V',[['ρ','الكثافة (كغ/م³)'],['m','الكتلة (كغ)'],['V','الحجم (م³)']]],
+ ['العزم','τ = r · F · sin θ',[['τ','العزم (نيوتن·متر)'],['r','البعد عن محور الدوران (م)'],['F','القوة (نيوتن)'],['θ','الزاوية بين الذراع والقوة']]],
+ ['قانون أوم','V = I · R',[['V','فرق الجهد (فولت)'],['I','شدة التيار (أمبير)'],['R','المقاومة (أوم)']]],
+ ['الزخم','p = m · v',[['p','الزخم (كغ·م/ث)'],['m','الكتلة (كغ)'],['v','السرعة المتجهة (م/ث)']]],
+ ['الاحتكاك',`${v_('f','k')} = ${v_('μ','k')} N ؛ ${v_('f','s')} ≤ ${v_('μ','s')} N`,[[v_('f','k'),'قوة الاحتكاك الحركي (نيوتن)'],[v_('f','s'),'قوة الاحتكاك السكوني (نيوتن)'],[`${v_('μ','k')} ، ${v_('μ','s')}`,'معاملا الاحتكاك الحركي والسكوني'],['N','القوة العمودية من السطح (نيوتن)']]]
+];
+function openBook(){
+  if(state!=='play'&&state!=='lab')return;backTo=state;state='modal';SFX.click();
+  showModal(`<div class="bookhead"><div><h2>دفتر قوانين الفيزياء</h2><p>اختاري بطاقة لعرض معاني رموزها.</p></div><button id="bkClose" aria-label="إغلاق الدفتر">✕</button></div>
+  ${BOOK.map(([name,f,sy],i)=>`<div class="entry"><button class="lawrow" data-i="${i}" aria-expanded="false"><span>${name}</span><bdi dir="ltr">${f.replace(' ؛ ','; ')}</bdi></button>
+  <dl hidden>${sy.map(([s,m])=>`<div><dt dir="ltr">${s}</dt><dd>${m}</dd></div>`).join('')}<div class="real"><dt>ليان تشرح</dt><dd>${REAL[i]}</dd></div><div class="real"><dt>نص الفيديو</dt><dd>${SPEAK[i]}</dd></div><button class="play" data-clip="${i}">▶ شاهدي ليان تطبّق القانون (فيديو صامت)</button></dl></div>`).join('')}
+  <p class="note">الرمز p يعني الضغط أو الزخم بحسب البطاقة، وV تعني الحجم في الكثافة والجهد في قانون أوم.</p>`);
+  const card=$('modal').firstElementChild;card.classList.add('book');card.setAttribute('aria-label','دفتر قوانين الفيزياء');
+  card.querySelectorAll('.play').forEach(b=>b.onclick=()=>{SFX.click();openClip(+b.dataset.clip)});
+  $('bkClose').onclick=resume;$('bkClose').focus({preventScroll:true});
+  card.querySelectorAll('.lawrow').forEach(b=>b.onclick=()=>{const d=b.nextElementSibling;d.hidden=!d.hidden;b.setAttribute('aria-expanded',!d.hidden);SFX.click()});
+}
+$('bBook').onclick=openBook;
+/* ===== مقاطع فيديو صامتة لكل قانون، تعمل بمحرك اللعبة نفسه ===== */
+const SX=-260,SZ=-260;let FSg=null,film=null,filmBack=null,filmTorque=true;
+const ease=k=>k<=0?0:k>=1?1:k*k*(3-2*k),clamp01=k=>Math.max(0,Math.min(1,k));
+function stage(){if(FSg)return;FSg=grp(scene,SX,LEVEL,SZ);FSg.visible=false;
+  put(FSg,'box',0x7ec96a,0,-.25,0,70,.5,32);put(FSg,'box',0x5faa55,0,-.26,-17,70,.5,4);
+  for(let i=0;i<16;i++)put(FSg,'rock2',0x8d9a82,-33+i*4.4,.1,-16+Math.sin(i*2)*.8,.9+.4*Math.sin(i));
+  for(let i=0;i<10;i++){const tr=grp(FSg,-31+i*6.8,0,-15.5);put(tr,'cyl6',0x6b4b30,0,.8,0,.35,1.6,.35);put(tr,'cone',0x3f9b53,0,2.6,0,1.9,2.6,1.9)}}
+/* وضعية ليان */
+function lay(x,z,face,sp,o={}){const r=layan;r.root.p=[x,LEVEL+(o.y||0),z];r.root.r[1]=face;r.root.visible=true;r.body.visible=true;r.shield.visible=false;
+  animateLayan(r,T,sp,!!o.air,false);
+  if(o.arms!=null){const a=o.arms;r.arms[0].r=[a,0,-.1];r.arms[1].r=[a,0,.1]}
+  if(o.lean!=null)r.torso.r[0]=o.lean}
+const ls=(x,z,face,sp,o)=>lay(SX+x,SZ+z,face,sp,o);
+function camSet(cx,cz,halfW){const w=innerWidth,h=innerHeight,asp=w/h,por=asp<1,tv=Math.tan((por?1.2:.92)/2),th=tv*asp,dist=Math.max(11,halfW/th);
+  const ty=LEVEL+1.6-tv*dist*(por?.1:.06);cam.eye=[cx,ty+dist*(por?.4:.3),cz+dist*.94];cam.target=[cx,ty,cz];cam.focus=[cx,LEVEL,cz]}
+const bar=(n,h)=>{n.s[1]=Math.max(.001,h);n.p[1]=h/2};
+const CLIPS=[];
+/* مقاطع تجارب الجزيرة: نستخدم التجربة الحقيقية نفسها */
+function labClip(k,o){const q=ZONES[k];return{title:o.title,lab:k,dur:o.dur,caps:o.caps,
+  tick(t){const d=LABS[k];if(!this.on){d.reset(o.vals);this.st=0;this.done=false;this.on=1}
+    const tt=Math.max(0,t-o.T0);if(tt<this.st-1e-6){d.reset(o.vals);this.st=0;this.done=false}
+    while(!this.done&&this.st<tt-1e-6){const dt=Math.min(1/60,tt-this.st);this.done=d.step(dt);this.st+=dt}
+    camSet(q.x+o.cx,q.z,o.halfW);o.pose(t,tt,q,d)},
+  ro(){return LABS[k].measures()}}}
+/* ١) السرعة المتوسطة */
+CLIPS[0]={title:'السرعة المتوسطة',dur:15,halfW:27,
+  mk(g){put(g,'box',0xc79a58,0,.02,2.2,50,.06,3);for(let i=0;i<=8;i++)put(g,'box',0xffffff,-24+i*6,.07,3.9,.14,.1,.14);
+    put(g,'box',0x57d977,-24,.07,2.2,.5,.08,3);put(g,'box',0xff6f4a,24,.07,2.2,.5,.08,3);
+    for(const [x,c] of[[-24,0x57d977],[24,0xff6f4a]]){put(g,'cyl6',0xdddddd,x,1.4,.5,.1,2.8,.1);put(g,'box',c,x+.5,2.5,.5,1,.6,.06,{glow:.5})}},
+  pos(t){const u=clamp01((t-1)/12),s=u+.08*Math.sin(2*Math.PI*u);return{x:-24+48*s,sp:4*(1+.5*Math.cos(2*Math.PI*u))*(u>0&&u<1?1:0),tt:12*u}},
+  tick(t){const p=this.pos(t);ls(p.x,2.2,Math.PI/2,p.sp);camSet(SX+Math.max(-14,Math.min(14,p.x)),SZ+1,13)},
+  ro(t){const p=this.pos(t),d=p.x+24;return[['المسافة الكلية',f1(d)+' م'],['الزمن',f1(p.tt)+' ث'],['السرعة المتوسطة',p.tt>.2?f1(d/p.tt)+' م/ث':'—']]},
+  caps:[[0,'ليان تقيس سرعتها المتوسطة','السرعة المتوسطة = المسافة الكلية ÷ الزمن'],[1,'تركض ٤٨ م: تُسرع أحياناً وتُبطئ أحياناً','لكننا نقسم المسافة الكلية على الزمن الكلي'],[13,'٤٨ م ÷ ١٢ ث = ٤ م/ث','هذه سرعتها المتوسطة في الرحلة كلها']]};
+/* ٢) القوة */
+CLIPS[1]=labClip('force',{title:'القوة (قانون نيوتن الثاني)',vals:{F:55,m:10},T0:2,dur:15,cx:-.5,halfW:9,
+  pose(t,tt,q,d){const B=d.box,half=.6*B.s[0],sx=-6-half-.8;let x,push;
+    if(t<2){const k=t/2;x=sx-4*(1-k)*(1-k);push=t>1.4}else{x=sx+2.88*Math.pow(clamp01(tt/1.5),2);push=tt<1.5}
+    lay(q.x+x,q.z,Math.PI/2,t<2?4*(1-t/2)+.5:push?4:0,push?{arms:-1.45,lean:.35}:{})},
+  caps:[[0,'ليان تطبّق قانون نيوتن الثاني','التسارع = محصلة القوى ÷ الكتلة'],[2,'تدفع الصندوق (١٠ كغ) بقوة ٥٥ نيوتن','الاحتكاك يقاوم الحركة بقوة ٢٩٫٤ نيوتن'],[6.2,'تركت الصندوق، فتباطأ بسبب الاحتكاك','حتى توقف قرب الهدف الأخضر'],[10.5,'التسارع = (٥٥ − ٢٩٫٤) ÷ ١٠ = ٢٫٦ م/ث²','قوة أكبر أو كتلة أصغر تعني تسارعاً أكبر']]});
+/* ٣) الوزن */
+CLIPS[2]={title:'الوزن',dur:14.5,halfW:16,
+  mk(g){for(const [x,c] of[[-7,0x3fa0d8],[7,0xcfcfd8]]){put(g,'box',0x9aa6ad,x,.15,0,4,.3,3);put(g,'box',c,x,.32,1.52,2.6,.05,.05,{glow:.5})}
+    put(g,'sph',0x3fa0d8,-7,10,-9,5);put(g,'sph',0xcfcfd8,7,10,-9,3);
+    this.b1=put(g,'box',0xff6f4a,-10.5,0,0,.9,1,.9,{glow:.3});this.b2=put(g,'box',0xff6f4a,10.5,0,0,.9,1,.9,{glow:.3})},
+  st(t){let x,y=0,air=false,sp=0,face=0;
+    if(t<1.8){x=-13+6*t/1.8;sp=4;face=Math.PI/2}else if(t<5.6){x=-7;y=.3;if(t>3.2&&t<3.8){y=.3+.55*Math.sin(Math.PI*(t-3.2)/.6);air=true}}
+    else if(t<8){const k=(t-5.6)/2.4;x=-7+14*k;sp=5.8;face=Math.PI/2;y=k>0&&k<1?0:.3}
+    else{x=7;y=.3;if(t>9&&t<10.5){y=.3+3.3*Math.sin(Math.PI*(t-9)/1.5);air=true}}
+    return{x,y,air,sp,face}},
+  tick(t){const s=this.st(t);ls(s.x,0,s.face,s.sp,{y:s.y,air:s.air});bar(this.b1,7*ease((t-1.8)/.8));bar(this.b2,t>=8?1.14*ease((t-8)/.8):0);this.b2.visible=t>=8;camSet(SX,SZ,16)},
+  ro(t){const e=t<5.6,w=e?(t>=1.8?392:null):t>=8?64:null;return[['الكتلة','40 كغ'],['الجاذبية',(e?'9.8':t>=8?'1.6':'—')+(e||t>=8?' م/ث²':'')],['الوزن',w==null?'—':w+' نيوتن']]},
+  caps:[[0,'ليان (كتلتها ٤٠ كغ) تقف على ميزان','الوزن = الكتلة × تسارع الجاذبية'],[1.8,'على الأرض: الوزن = ٤٠ × ٩٫٨ = ٣٩٢ نيوتن','قوة الجاذبية تشدّها نحو الأرض'],[5.6,'تنتقل ليان إلى القمر',''],[8,'على القمر الجاذبية ١٫٦ فقط: الوزن = ٤٠ × ١٫٦ = ٦٤ نيوتن','لذلك تقفز أعلى بكثير'],[11.5,'كتلتها ما زالت ٤٠ كغ','الوزن قوة تتغير، والكتلة كمية المادة لا تتغير']]};
+/* ٤) الشغل */
+CLIPS[3]={title:'الشغل',dur:12.5,halfW:5.5,
+  mk(g){put(g,'box',0x8a6e4b,2.7,.55,0,1.8,1.1,1.6);put(g,'box',0xb89868,2.7,1.12,0,2,.06,1.7);
+    this.bag=put(g,'box',0xd9a441,.95,.4,0,.6,.6,.5);put(this.bag,'box',0x7b4d1e,0,.2,0,1.05,.15,1.1);
+    put(g,'box',0xffffff,-.9,.7,0,.05,1.4,.05);for(let i=0;i<=1;i++)put(g,'box',0xffd27a,-.9,i*1.0,0,.3,.04,.06,{glow:.6})},
+  p(t){return ease((t-1)/4)},
+  tick(t){const p=this.p(t);let y=.4+p;if(t>6)y+=Math.sin(t*34)*.006;this.bag.p[1]=y;
+    ls(0,0,Math.PI/2,0,{arms:-.3-1.15*p,lean:.5*(1-p)});camSet(SX+1.2,SZ,5.5)},
+  ro(t){if(t>=5.8)return[['القوة','98 ن'],['الإزاحة (حمل واقفة)','0.0 م'],['الشغل الإضافي','0 جول']];const p=this.p(t);return[['القوة',t>=1?'98 ن':'—'],['الإزاحة',f1(p)+' م'],['الشغل',f1(98*p)+' جول']]},
+  caps:[[0,'ليان ترفع حقيبة ١٠ كغ إلى مستوى الرف','الشغل = القوة × الإزاحة (باتجاه القوة)'],[1,'القوة = ١٠ × ٩٫٨ = ٩٨ نيوتن','ترفعها مسافة ١ متر'],[5,'الشغل = ٩٨ × ١ = ٩٨ جول',''],[6,'تحملها واقفة بلا حركة: الإزاحة = ٠','فالشغل في الفيزياء صفر مهما تعبت']]};
+/* ٥) الطاقة الحركية */
+CLIPS[4]={title:'الطاقة الحركية',dur:13.5,halfW:22,
+  mk(g){put(g,'box',0xc79a58,-6,.02,2,40,.06,2.6);this.b1=put(g,'box',0x6ff5e6,-9,0,-3,1.6,1,1.6,{glow:.35});this.b2=put(g,'box',0xff6f4a,-6.5,0,-3,1.6,1,1.6,{glow:.35})},
+  st(t){if(t<.5)return{x:-18,v:0,f:Math.PI/2};if(t<4.5)return{x:-18+3*(t-.5),v:3,f:Math.PI/2};if(t<6.5)return{x:-6-6*(t-4.5),v:-6,f:-Math.PI/2};
+    if(t<10.5)return{x:-18+6*(t-6.5),v:6,f:Math.PI/2};return{x:6+Math.max(0,1-(t-10.5)*.5)*0,v:0,f:Math.PI/2}},
+  tick(t){const s=this.st(t);ls(s.x,2,s.f,Math.abs(s.v)||0);bar(this.b1,t>=.5?1.8*ease((t-.5)/.5):0);bar(this.b2,t>=6.5?7.2*ease((t-6.5)/.5):0);camSet(SX+Math.max(-10,Math.min(0,s.x)),SZ-.5,15)},
+  ro(t){const s=this.st(t),v=s.v<0?null:s.v;return[['الكتلة','40 كغ'],['السرعة',v==null?'—':f1(v)+' م/ث'],['الطاقة الحركية',v==null?'—':Math.round(.5*40*v*v)+' جول']]},
+  caps:[[0,'ليان (٤٠ كغ) تركض بسرعة ٣ م/ث','الطاقة الحركية = ½ × الكتلة × السرعة²'],[.5,'½ × ٤٠ × ٣² = ١٨٠ جول',''],[4.5,'تعود ثم تركض بضعف السرعة: ٦ م/ث',''],[7,'½ × ٤٠ × ٦² = ٧٢٠ جول','ضعف السرعة = أربعة أضعاف الطاقة']]};
+/* ٦) طاقة الوضع */
+CLIPS[5]=labClip('energy',{title:'طاقة الوضع',vals:{h:1.5,m:2},T0:2.6,dur:14,cx:-.5,halfW:9.5,
+  pose(t,tt,q,d){lay(q.x-4.9,q.z+1.9,Math.PI/2,0,t<2.6?{arms:-2.5}:{})},
+  caps:[[0,'ليان تضع كرة (٢ كغ) على ارتفاع ١٫٥ م','طاقة الوضع = الكتلة × الجاذبية × الارتفاع'],[2.6,'تنزلق الكرة فتتحول طاقة الوضع إلى حركية','المجموع يبقى ثابتاً: ٢٩٫٤ جول'],[7,'٢ × ٩٫٨ × ١٫٥ = ٢٩٫٤ جول','عند الأسفل صارت كلها حركية (٥٫٤ م/ث)']]});
+/* ٧) الضغط */
+CLIPS[6]={title:'الضغط',dur:12.5,halfW:12,
+  mk(g){put(g,'box',0xe2c58a,0,-.18,0,26,.4,8);
+    const mkB=(x,tip)=>{const n=grp(g,x,0,0);if(tip){put(n,'cone',0xb8b8c4,0,.5,0,.7,1,.7).rot(3.1416,0,0);put(n,'box',0x8a6e4b,0,1.8,0,1.6,1.6,1.6)}else{put(n,'box',0xb8b8c4,0,.1,0,4.2,.2,3.4);put(n,'box',0x8a6e4b,0,1.1,0,1.6,1.6,1.6)}put(n,'box',0xff6f4a,0,tip?1.8:1.1,.83,.9,.14,.05,{glow:.6});return n};
+    this.A=mkB(-5,true);this.B=mkB(5,false)},
+  yA(t){const d=ease((t-1)/1.2);return(1-d)*4-1.2*ease((t-2.2)/2.3)},
+  yB(t){const d=ease((t-5)/1.2);return(1-d)*4-.06*ease((t-6.2)/1.3)},
+  tick(t){this.A.p[1]=this.yA(t)+(t<1?4:0)*0;this.B.p[1]=this.yB(t);const f=t<4.8?-Math.PI/2:Math.PI/2;ls(0,2.6,f,0,{arms:-1.45,lean:.2});camSet(SX,SZ,12)},
+  ro(t){const a=t<4.8;return[['القوة','400 ن'],['المساحة',a?'0.01 م²':t<5?'—':'0.2 م²'],['الضغط',a?(t<1?'—':'40000 Pa'):t<5?'—':'2000 Pa']]},
+  caps:[[0,'ليان تضع ثقلاً قوته ٤٠٠ نيوتن على الرمل','الضغط = القوة ÷ المساحة'],[1,'أولاً على رأس مدبّب مساحته ٠٫٠١ م²','الضغط = ٤٠٠ ÷ ٠٫٠١ = ٤٠٬٠٠٠ باسكال فيغوص عميقاً'],[5,'ثم على قاعدة عريضة مساحتها ٠٫٢ م²','الضغط = ٤٠٠ ÷ ٠٫٢ = ٢٬٠٠٠ باسكال فلا يغوص'],[9.5,'القوة نفسها، لكن مساحة أكبر = ضغط أقل','ولهذا لا يغوص الجمل في الرمل']]};
+/* ٨) الكثافة */
+CLIPS[7]={title:'الكثافة',dur:13,halfW:11,
+  mk(g){const gl={alpha:.22,shadow:false};put(g,'box',0xbfe6ff,0,.05,0,14.6,.1,4.6);for(const x of[-7.2,7.2])put(g,'box',0xbfe6ff,x,1.7,0,.1,3.4,4.6,gl);for(const z of[-2.25,2.25])put(g,'box',0xbfe6ff,0,1.7,z,14.6,3.4,.1,gl);
+    put(g,'box',0x2a9fb8,0,1.2,0,14.2,2.4,4.2,{alpha:.5,shadow:false});
+    this.nail=put(g,'box',0x4b5058,-3.5,0,0,.6,.6,.6);const sh=grp(g,3.5,0,0);put(sh,'box',0xc7ccd1,0,0,0,3,.35,1.6);for(const z of[-.8,.8])put(sh,'box',0xc7ccd1,0,.45,z,3,.9,.12);for(const x of[-1.5,1.5])put(sh,'box',0xc7ccd1,x,.45,0,.12,.9,1.6);put(sh,'box',0xff6f4a,0,1.1,0,.1,.7,.1);this.ship=sh},
+  tick(t){const n=this.nail,s=this.ship;n.p[1]=t<1?5:t<1.8?5-(5-2.4)*ease((t-1)/.8):2.4-1.95*ease((t-1.8)/1.4);
+    const k=t<4?4:t<4.7?4-(4-2.35)*ease((t-4)/.7):2.35+Math.exp(-(t-4.7)*1.6)*Math.sin((t-4.7)*7)*.3;s.p[1]=k;
+    ls(0,3.6,0,0,{arms:-2.7});camSet(SX,SZ,11)},
+  ro(t){return[['كثافة الماء','1000 كغ/م³'],[t<4?'كثافة المسمار':'كثافة السفينة',t<4?'7800 كغ/م³':'500 كغ/م³'],['النتيجة',t<2.4?'—':t<4?'يغرق':t<5.2?'—':'تطفو']]},
+  caps:[[0,'ليان تقارن مسماراً حديدياً وسفينة','الكثافة = الكتلة ÷ الحجم'],[1,'المسمار: ٠٫٠٧٨ كغ ÷ ٠٫٠٠٠٠١ م³ = ٧٨٠٠ كغ/م³','أكبر من كثافة الماء (١٠٠٠) فيغرق'],[4,'السفينة: ٦٠٠ كغ ÷ ١٫٢ م³ = ٥٠٠ كغ/م³','أقل من كثافة الماء (بما فيها الهواء داخلها) فتطفو'],[9,'إذا كانت كثافة الجسم أقل من الماء طفا','وإذا كانت أكبر غرق']]};
+/* ٩) العزم */
+CLIPS[8]=labClip('torque',{title:'العزم',vals:{F:30,r:2.2},T0:2,dur:11,cx:-1,halfW:9,
+  pose(t,tt,q,d){const L=2.2*1.3,a=d.lever?0:0;const ang=tt<=0?0:Math.min(2.2,Math.max(0,(tt)*.94)),gx=-3-L*Math.cos(ang),gy=2.3-L*Math.sin(ang);
+    lay(q.x+gx+.3,q.z+.9,Math.PI/2,0,gy>1.5?{arms:-2.6}:{arms:-1.45,lean:.3})},
+  caps:[[0,'ليان تفتح بوابة تحتاج عزماً ٦٠ نيوتن·متر','العزم = القوة × طول الذراع'],[2,'قوة يدها ٣٠ نيوتن فقط، والذراع ٢٫٢ م','العزم = ٣٠ × ٢٫٢ = ٦٦ ن·م (أكبر من ٦٠)'],[6,'انفتحت البوابة بقوة صغيرة وذراع طويلة','ولهذا تُصنع مفاتيح الربط طويلة']]});
+/* ١٠) قانون أوم */
+CLIPS[9]={title:'قانون أوم',dur:12.5,halfW:10,
+  mk(g){put(g,'box',0x3a3f55,-6,.8,0,2.2,1.6,1.4);put(g,'box',0xffd27a,-6,1.65,0,.5,.2,.5,{glow:.6});put(g,'box',0x8a948f,0,.2,0,14,.12,.18);
+    for(const x of[-6,6])put(g,'box',0x8a948f,x,.9,-.7,.18,1.8,.18);put(g,'box',0x8a948f,0,1.8,-.7,12,.18,.18);
+    put(g,'cyl',0x6b4b30,6,.5,0,1.2,1,1.2);this.bulb=put(g,'sph',0xffe27a,6,1.6,0,1.5,1.5,1.5);
+    put(g,'box',0x4b5a56,0,1.15,0,2.4,2.3,.8);this.knob=grp(g,0,1.4,.45);put(this.knob,'cyl',0xdfe6e4,0,0,0,1.5,.3,1.5).rot(1.5708,0,0);put(this.knob,'box',0xff6f4a,0,.5,.18,.16,.55,.1)},
+  R(t){return 55+55*ease((t-5)/2.5)},
+  tick(t){const R=this.R(t);this.knob.r[2]=-(R-55)/55*2.2;this.bulb.glow=.2+.8*(55/R);this.bulb.alpha=1;ls(-2.3,2.4,Math.PI/2,0,t>4.5&&t<7.8?{arms:-1.5}:{});camSet(SX,SZ,10)},
+  ro(t){const R=this.R(t);return[['الجهد','220 فولت'],['المقاومة',Math.round(R)+' أوم'],['التيار',f1(220/R)+' أمبير']]},
+  caps:[[0,'ليان تضبط مقاومة دائرة كهربائية','قانون أوم: الجهد = التيار × المقاومة'],[1,'الجهد ٢٢٠ فولت والمقاومة ٥٥ أوم','التيار = ٢٢٠ ÷ ٥٥ = ٤ أمبير، فالمصباح ساطع'],[5,'تدير ليان المقبض فتزيد المقاومة إلى ١١٠ أوم',''],[8,'التيار = ٢٢٠ ÷ ١١٠ = ٢ أمبير','زادت المقاومة فقلّ التيار وخفّ المصباح']]};
+/* ١١) الزخم */
+CLIPS[10]=labClip('momentum',{title:'الزخم',vals:{m:1,v:3,e:1},T0:2,dur:11,cx:0,halfW:9,
+  pose(t,tt,q,d){const k=clamp01(tt/.6),x=-7.6+1.8*k,z=1.8*ease((tt-.6)/.6);lay(q.x+x,q.z+z,Math.PI/2,0,tt<.6?{arms:-1.45,lean:.35}:{})},
+  caps:[[0,'ليان تدفع عربتها (١ كغ) بسرعة ٣ م/ث','الزخم = الكتلة × السرعة'],[3,'تصطدم بالعربة الساكنة (٢ كغ)','الزخم الكلي قبل التصادم = ١ × ٣ = ٣ كغ·م/ث'],[4.3,'بعد التصادم يتوزع الزخم بين العربتين','لكن مجموعه لا يتغير: ٣ كغ·م/ث']]});
+/* ١٢) الاحتكاك */
+CLIPS[11]=labClip('friction',{title:'الاحتكاك',vals:{v:3},T0:2,dur:11,cx:-1.5,halfW:9.5,
+  pose(t,tt,q,d){lay(q.x-8.4,q.z,Math.PI/2,0,tt<.5?{arms:-1.45,lean:.35}:{})},
+  caps:[[0,'ليان تدفع زلاجتين بالسرعة نفسها ٣ م/ث','واحدة على الجليد وأخرى على الرمل'],[2.6,'الرمل يوقف الزلاجة بسرعة','معامل الاحتكاك ٠٫٥ فتقف بعد ٠٫٩ م'],[4.5,'الجليد يترك الزلاجة تنزلق أبعد','معامل الاحتكاك ٠٫٠٨ فتقف بعد ٥٫٧ م'],[8,'مسافة التوقف = س² ÷ (٢ × μ × ج)','٩ ÷ (٢ × ٠٫٠٨ × ٩٫٨) ≈ ٥٫٧ م']]});
+/* ---- المشغّل ---- */
+function openClip(i){const c=CLIPS[i];if(!c||state!=='modal')return;stage();
+  if(c.mk&&!c.g){c.g=grp(FSg);c.mk(c.g)}
+  for(const o of CLIPS)if(o.g)o.g.visible=false;
+  filmBack=backTo;hideModal();state='film';showHud(false);const lb=$('lab').hidden;$('lab').hidden=true;film={i,c,t:0,paused:false,lb,cap:-1,rt:0};
+  FSg.visible=!c.lab;if(c.g)c.g.visible=true;c.on=0;filmTorque=stationRoot.torque.visible;stationRoot.torque.visible=true;
+  $('film').hidden=false;$('fTitle').textContent=c.title;$('fPlay').textContent='⏸';$('fPlay').setAttribute('aria-label','إيقاف مؤقت');$('fPlay').focus({preventScroll:true});
+  $('toast').hidden=true;filmTick(0)}
+function closeClip(){if(state!=='film')return;const f=film,c=f.c;film=null;$('film').hidden=true;FSg.visible=false;stationRoot.torque.visible=filmTorque;
+  if(c.lab){const d=LABS[c.lab],same=f.lb===false&&c.lab===lab&&filmBack==='lab';d.reset(same?d.vals:Object.fromEntries(d.controls.map(x=>[x.id,x.val])))}
+  if(filmBack==='lab'){$('lab').hidden=false;labRun=null;if(lab){const d=LABS[lab];d.reset(d.vals);drawMeas()}}
+  last=performance.now();state=filmBack||'play';backTo=null;filmBack=null;if(state==='play')showHud(true)}
+function filmToggle(){if(!film)return;if(film.t>=film.c.dur-.001){film.t=0;film.paused=false;film.cap=-1}else film.paused=!film.paused;filmUI()}
+function filmUI(){const f=film,end=f.t>=f.c.dur-.001;$('fPlay').textContent=end?'↻':f.paused?'▶':'⏸';$('fPlay').setAttribute('aria-label',end?'إعادة':f.paused?'تشغيل':'إيقاف مؤقت')}
+function filmTick(dt){const f=film;if(!f)return;const c=f.c;
+  if(!f.paused){f.t=Math.min(c.dur,f.t+dt);if(f.t>=c.dur){f.paused=true;filmUI()}}
+  c.tick(f.t);
+  let ci=0;c.caps.forEach((x,i)=>{if(f.t>=x[0])ci=i});
+  if(ci!==f.cap){f.cap=ci;const x=c.caps[ci];$('fCap').innerHTML=`<b>${x[1]}</b>${x[2]?`<small>${x[2]}</small>`:''}`}
+  f.rt-=dt;if(f.rt<=0||dt===0){f.rt=.08;$('fRead').innerHTML=(c.ro(f.t)).map(([a,b])=>`<div><small>${a}</small><strong dir="auto">${b}</strong></div>`).join('')}
+  const sk=$('fSeek');if(document.activeElement!==sk||!f.drag)sk.value=Math.round(f.t/c.dur*1000)}
+$('fClose').onclick=closeClip;$('fPlay').onclick=()=>{SFX.click();filmToggle()};
+$('fSeek').addEventListener('pointerdown',()=>{if(film)film.drag=true});addEventListener('pointerup',()=>{if(film)film.drag=false});
+$('fSeek').oninput=e=>{if(!film)return;film.t=film.c.dur*e.target.value/1000;film.paused=true;filmUI();film.rt=0};
+
+const SPEAK=["أنا ليان، وأبغى أعرف سرعتي المتوسطة. ركضت ثمانية وأربعين متراً في اثنتي عشرة ثانية. أحياناً أسرع وأحياناً أبطئ، لكن السرعة المتوسطة تساوي المسافة الكلية مقسومة على الزمن الكلي. ثمانية وأربعون مقسومة على اثنتي عشرة تساوي أربعة أمتار في الثانية.", "هذا قانون نيوتن الثاني. أدفع صندوقاً كتلته عشرة كيلوغرامات بقوة خمسة وخمسين نيوتن، والاحتكاك يقاومني بتسعة وعشرين فاصل أربعة نيوتن. التسارع يساوي محصلة القوى مقسومة على الكتلة، يعني خمسة وخمسين ناقص تسعة وعشرين فاصل أربعة، مقسوماً على عشرة، فيصير اثنين فاصل ستة متر في الثانية مربعة. كلما زادت القوة زاد التسارع.", "كتلتي أربعون كيلوغراماً. الوزن يساوي الكتلة مضروبة في تسارع الجاذبية. على الأرض وزني ثلاثمئة واثنان وتسعون نيوتن. وعلى القمر الجاذبية صغيرة، فوزني أربعة وستون نيوتن فقط، وأقفز أعلى بكثير. لكن كتلتي ما تغيرت أبداً، الوزن هو اللي يتغير.", "أرفع حقيبة عشرة كيلوغرامات إلى الرف. القوة اللازمة ثمانية وتسعون نيوتن، والمسافة متر واحد، والشغل يساوي القوة في الإزاحة، يعني ثمانية وتسعين جولاً. أما إذا حملتها واقفة بدون ما أتحرك، فالإزاحة صفر، والشغل في الفيزياء يساوي صفراً حتى لو تعبت.", "أركض بسرعة ثلاثة أمتار في الثانية، وطاقتي الحركية تساوي نصف الكتلة في مربع السرعة، يعني مئة وثمانين جولاً. لما أضاعف سرعتي إلى ستة أمتار في الثانية، تصير الطاقة سبعمئة وعشرين جولاً. ضعف السرعة يعني أربعة أضعاف الطاقة.", "أضع كرة كتلتها كيلوغرامان على ارتفاع متر ونصف. طاقة الوضع تساوي الكتلة في الجاذبية في الارتفاع، يعني اثنين في تسعة فاصل ثمانية في واحد فاصل خمسة، وهذا تسعة وعشرون فاصل أربعة جول. وعندما تنزلق الكرة تتحول هذه الطاقة إلى طاقة حركية، والمجموع يبقى ثابتاً.", "أضع ثقلاً قوته أربعمئة نيوتن على الرمل. الضغط يساوي القوة مقسومة على المساحة. على رأس مدبب مساحته واحد من مئة من المتر المربع، الضغط أربعون ألف باسكال، فيغوص عميقاً. وعلى قاعدة عريضة، الضغط ألفا باسكال فقط، فلا يغوص. ولهذا لا يغوص الجمل في الرمل.", "الكثافة تساوي الكتلة مقسومة على الحجم. المسمار كثافته سبعة آلاف وثمانمئة كيلوغرام في المتر المكعب، أكبر من كثافة الماء، فيغرق. أما السفينة فكثافتها خمسمئة، أقل من الماء، فتطفو. إذا كان الجسم أقل كثافة من الماء طفا، وإذا كان أكثر غرق.", "البوابة تحتاج عزماً ستين نيوتن متر. والعزم يساوي القوة في طول الذراع. قوتي ثلاثون نيوتن فقط، لكن الذراع طولها مترين وعشرين سنتيمتراً، فالعزم ستة وستون نيوتن متر، وتنفتح البوابة. ولهذا تُصنع مفاتيح الربط طويلة.", "الجهد في هذه الدائرة مئتان وعشرون فولت. وقانون أوم يقول إن الجهد يساوي التيار في المقاومة. عندما تكون المقاومة خمسة وخمسين أوم، يكون التيار أربعة أمبير والمصباح ساطع. وعندما أزيد المقاومة إلى مئة وعشرة، ينزل التيار إلى أمبيرين ويخف المصباح.", "الزخم يساوي الكتلة في السرعة. أدفع عربتي، كتلتها كيلوغرام واحد، بسرعة ثلاثة أمتار في الثانية، فزخمها ثلاثة. تصطدم بعربة ساكنة كتلتها كيلوغرامان، وبعد التصادم يتوزع الزخم بين العربتين، لكن المجموع يبقى ثلاثة. الزخم لا يضيع.", "أدفع زلاجتين بنفس السرعة، واحدة على الرمل وواحدة على الجليد. الرمل معامل احتكاكه كبير، فتتوقف الزلاجة بعد أقل من متر. والجليد معامله ثمانية من مئة، فتنزلق نحو خمسة أمتار وسبعة من عشرة. كلما قل الاحتكاك انزلق الجسم أبعد."];
+
+})();
+</script>
